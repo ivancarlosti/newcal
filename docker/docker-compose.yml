@@ -1,0 +1,142 @@
+name: newcal
+
+# New Cal deployment stack.
+#
+#   cd docker
+#   cp .env.example .env      # set the two secrets and the public URL
+#   docker compose up -d
+#
+# The app image is the one built and pushed by this repository's release
+# pipeline (.github/workflows/build.yml) to ghcr.io/ivancarlosti/newcal.
+# Pin a release with NEWCAL_VERSION=1.2.3 instead of :latest.
+#
+# Integrations are opt-in. NEWCAL_APPS_MODE=core starts with calendars, video
+# and payments only; add apps with NEWCAL_ENABLED_APPS or use mode=all to
+# restore the full Cal.diy App Store. See docs/APPS.md.
+
+x-app-environment: &app-environment
+  NODE_ENV: production
+  # The application always listens on 3000 inside the container.
+  PORT: "3000"
+
+  # Database. DATABASE_HOST is consumed by scripts/start.sh to wait for Postgres.
+  DATABASE_HOST: db:5432
+  DATABASE_URL: postgresql://${POSTGRES_USER:-newcal}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}@db:5432/${POSTGRES_DB:-newcal}
+  DATABASE_DIRECT_URL: postgresql://${POSTGRES_USER:-newcal}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}@db:5432/${POSTGRES_DB:-newcal}
+
+  # Cache is optional for a single instance; the bundled Redis keeps booking
+  # slots and rate limits consistent if you scale later.
+  REDIS_URL: redis://redis:6379
+
+  # Public origin. Must be exactly what users type, with no trailing slash.
+  NEXT_PUBLIC_WEBAPP_URL: ${NEXT_PUBLIC_WEBAPP_URL:?set NEXT_PUBLIC_WEBAPP_URL in docker/.env}
+  NEXT_PUBLIC_WEBSITE_URL: ${NEXT_PUBLIC_WEBSITE_URL:-${NEXT_PUBLIC_WEBAPP_URL}}
+  NEXTAUTH_URL: ${NEXT_PUBLIC_WEBAPP_URL}
+
+  # New Cal branding (the image is already built with these defaults).
+  NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-New Cal}
+  NEXT_PUBLIC_COMPANY_NAME: ${NEXT_PUBLIC_COMPANY_NAME:-New Cal}
+  EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-New Cal}
+
+  # Which integrations exist. Runtime values are applied on every boot.
+  NEWCAL_APPS_MODE: ${NEWCAL_APPS_MODE:-core}
+  NEWCAL_ENABLED_APPS: ${NEWCAL_ENABLED_APPS:-}
+  NEWCAL_DISABLED_APPS: ${NEWCAL_DISABLED_APPS:-}
+  NEWCAL_SEED_APPS: ${NEWCAL_SEED_APPS:-1}
+  NEWCAL_SKIP_MIGRATIONS: ${NEWCAL_SKIP_MIGRATIONS:-0}
+
+services:
+  newcal:
+    image: ${NEWCAL_IMAGE:-ghcr.io/ivancarlosti/newcal}:${NEWCAL_VERSION:-latest}
+    container_name: newcal
+    restart: unless-stopped
+    ports:
+      - "${NEWCAL_PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      <<: *app-environment
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # One replica: the app keeps the Next.js server and the App Store sync in
+    # process. Scale horizontally only after moving the cache and sessions to
+    # Redis (already wired) and running migrations as a separate job.
+    deploy:
+      replicas: 1
+
+  db:
+    image: postgres:17-alpine
+    container_name: newcal-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-newcal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-newcal}
+      # Keep the cluster timezone neutral; New Cal stores instants in UTC.
+      TZ: UTC
+    volumes:
+      - newcal-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: newcal-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - newcal-redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Optional local mail catcher. Start it with:
+  #   docker compose --profile mail up -d
+  # and point EMAIL_SERVER_HOST=mailpit, EMAIL_SERVER_PORT=1025 in .env.
+  # Web UI: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: newcal-mailpit
+    profiles: ["mail"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+  # Optional Prisma Studio for inspecting the database. Localhost only:
+  #   docker compose --profile studio up -d
+  # Web UI: http://localhost:5555
+  studio:
+    image: ${NEWCAL_IMAGE:-ghcr.io/ivancarlosti/newcal}:${NEWCAL_VERSION:-latest}
+    container_name: newcal-studio
+    profiles: ["studio"]
+    restart: unless-stopped
+    command: ["./node_modules/.bin/prisma", "studio", "--port", "5555", "--schema", "/calcom/packages/prisma/schema.prisma"]
+    ports:
+      - "127.0.0.1:${STUDIO_PORT:-5555}:5555"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-newcal}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in docker/.env}@db:5432/${POSTGRES_DB:-newcal}
+    depends_on:
+      db:
+        condition: service_healthy
+    # The image probes :3000 (the web app); Studio listens on :5555.
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:5555"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  newcal-db:
+  newcal-redis:

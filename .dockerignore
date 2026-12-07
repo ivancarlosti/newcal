@@ -1,0 +1,56 @@
+# Everything the image does not need. Keep .yarn, packages, apps/web, apps/api/v2
+# and scripts: the Dockerfile copies exactly those.
+
+# Dependencies and build output
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+build
+**/build
+.turbo
+**/.turbo
+
+# Repository and CI
+.git
+.gitignore
+.github
+.gitattributes
+.changeset
+.kodiak.toml
+.editorconfig
+
+# Deployment assets (Compose, env examples, docs)
+docker
+docs
+plans
+*.md
+!packages/**/*.md
+!apps/**/*.md
+!LICENSE*
+
+# Logs and local state
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.*
+!.env.example
+!.env.appStore.example
+
+# Tests and development files
+coverage
+**/coverage
+test-results
+**/test-results
+**/playwright/videos
+**/playwright/screenshots
+**/playwright/artifacts
+**/playwright/results
+**/playwright/reports
+.DS_Store
+Thumbs.db
+*.zip

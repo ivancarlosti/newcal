@@ -1,0 +1,4 @@
+Contact: https://github.com/ivancarlosti/newcal/security/advisories/new
+Preferred-Languages: en, pt-BR
+Canonical: https://raw.githubusercontent.com/ivancarlosti/newcal/main/.well-known/security.txt
+Policy: https://github.com/ivancarlosti/newcal/security/policy

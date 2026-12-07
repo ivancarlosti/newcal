@@ -1,0 +1,15 @@
+{
+  "name": "ICS Feed",
+  "title": "ICS Feed",
+  "slug": "ics-feed",
+  "dirName": "ics-feedcalendar",
+  "type": "ics-feed_calendar",
+  "logo": "icon.svg",
+  "variant": "calendar",
+  "categories": ["calendar"],
+  "publisher": "New Cal, Inc.",
+  "email": "help@cal.com",
+  "description": "Import events from an ICS Feed into [New Cal](https://cal.com).",
+  "isTemplate": false,
+  "__createdUsingCli": true
+}
