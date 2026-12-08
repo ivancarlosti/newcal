@@ -1,3 +1,10 @@
+## [2.0.1](https://github.com/ivancarlosti/newcal/compare/v2.0.0...v2.0.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **api:** drop the removed Vercel webhook middleware route ([f43cae1](https://github.com/ivancarlosti/newcal/commit/f43cae1e6ca8c83d4962816fe908036c5e8b85b707aa465c3c4c0f0665387c3f))
+
 # 1.0.0 (2026-12-08)
 
 
