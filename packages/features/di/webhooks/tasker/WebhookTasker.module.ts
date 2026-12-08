@@ -3,7 +3,6 @@ import { moduleLoader as loggerServiceModule } from "@calcom/features/di/shared/
 import { WebhookTasker } from "@calcom/features/webhooks/lib/tasker/WebhookTasker";
 
 import { moduleLoader as webhookSyncTaskerModule } from "./WebhookSyncTasker.module";
-import { moduleLoader as webhookTriggerTaskerModule } from "./WebhookTriggerTasker.module";
 import { WEBHOOK_TASKER_DI_TOKENS } from "./tokens";
 
 const thisModule = createModule();
@@ -17,7 +16,7 @@ const loadModule = bindModuleToClassOnToken({
   classs: WebhookTasker,
   depsMap: {
     logger: loggerServiceModule,
-    asyncTasker: webhookTriggerTaskerModule,
+    asyncTasker: webhookSyncTaskerModule,
     syncTasker: webhookSyncTaskerModule,
   },
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { INTERNAL_WEBAPP_URL } from "@calcom/lib/constants";
 import superjson from "superjson";
 
 import { ENDPOINTS } from "@calcom/trpc/react/shared";
@@ -31,12 +32,7 @@ const resolveEndpoint = (links: any) => {
   };
 };
 
-const url =
-  typeof window !== "undefined"
-    ? "/api/trpc"
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}/api/trpc`
-      : `${process.env.NEXT_PUBLIC_WEBAPP_URL}/api/trpc`;
+const url = typeof window !== "undefined" ? "/api/trpc" : `${INTERNAL_WEBAPP_URL}/api/trpc`;
 
 export const trpcClient = trpc.createClient({
   links: [

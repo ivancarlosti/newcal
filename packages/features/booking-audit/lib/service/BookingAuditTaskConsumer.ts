@@ -56,7 +56,7 @@ type BookingAudit = {
 /**
  * BookingAuditTaskConsumer - Task consumer for processing booking audit tasks
  * Handles all audit processing logic including feature flag checks and routing to action handlers
- * Designed to be deployed separately (e.g., as trigger.dev job) with minimal dependencies
+ * Designed to run as a separate in-process consumer with minimal dependencies
  *
  * Note: PENDING and AWAITING_HOST actions are intentionally not implemented.
  * These represent initial booking states captured by the CREATED action.

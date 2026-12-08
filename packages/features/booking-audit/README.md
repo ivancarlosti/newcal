@@ -51,7 +51,7 @@ The booking audit system uses two complementary fields:
 - **API_V1**: API v1 endpoint
 - **API_V2**: API v2 endpoint
 - **WEBHOOK**: External webhook (e.g., Stripe)
-- **SYSTEM**: Background job (e.g., Tasker's task, trigger.dev job for automatic no-show detection)
+- **SYSTEM**: Background job (Tasker's task for automatic no-show detection)
 - **UNKNOWN**: Source cannot be determined
 
 ### Actor: The Entity

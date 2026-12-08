@@ -31,6 +31,13 @@ name and logo and does not claim affiliation.
   to the app's own assets (default logos, e-mail verification) use the loopback
   listener instead of the public origin, which is not reachable from inside a
   container behind a domain.
+- **Removed product surfaces.** Vercel hosting/deployment integration (Edge
+  Config, domain manager, promotion webhook, BotID), Trigger.dev (all background
+  work now runs in-process), the Retell AI App Store app and its SDKs, the
+  Cal.com QA account variables, and Organizations (settings, onboarding,
+  signup/invite flows and domain rewrites) are gone.
+- **Newest Platform API.** `apps/api/v2` (NestJS) is built into the image and
+  started by Compose; the legacy `apps/api` proxy was deleted.
 - **Selected upstream fixes.** Security, self-hosting and Docker fixes from
   open pull requests that still apply to the base commit were ported. The
   review and the reasons are in [Upstream PR review](upstream-prs.md).

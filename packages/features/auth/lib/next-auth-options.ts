@@ -40,7 +40,6 @@ import { CreationSource, IdentityProvider, MembershipRole, UserPermissionRole } 
 import { teamMetadataSchema, userMetadata } from "@calcom/prisma/zod-utils";
 import type { UserProfile } from "@calcom/types/UserProfile";
 import { calendar_v3 } from "@googleapis/calendar";
-import { waitUntil } from "@vercel/functions";
 import { OAuth2Client } from "googleapis-common";
 import type { Account, AuthOptions, Profile, Session, User } from "next-auth";
 import type { JWT } from "next-auth/jwt";
@@ -101,9 +100,6 @@ const { client_id: GOOGLE_CLIENT_ID, client_secret: GOOGLE_CLIENT_SECRET } =
   JSON.parse(GOOGLE_API_CREDENTIALS)?.web || {};
 const GOOGLE_LOGIN_ENABLED = process.env.GOOGLE_LOGIN_ENABLED === "true";
 const IS_GOOGLE_LOGIN_ENABLED = !!(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && GOOGLE_LOGIN_ENABLED);
-const ORGANIZATIONS_AUTOLINK =
-  process.env.ORGANIZATIONS_AUTOLINK === "1" || process.env.ORGANIZATIONS_AUTOLINK === "true";
-
 const usernameSlug = (username: string) => `${slugify(username)}-${randomString(6).toLowerCase()}`;
 const getDomainFromEmail = (email: string): string => email.split("@")[1];
 
@@ -127,23 +123,6 @@ export const checkIfUserBelongsToActiveTeam = <T extends UserTeams>(user: T) =>
     return metadata.success && metadata.data?.subscriptionId;
   });
 
-const checkIfUserShouldBelongToOrg = async (idP: IdentityProvider, email: string) => {
-  const [orgUsername, apexDomain] = email.split("@");
-  if (!ORGANIZATIONS_AUTOLINK || (idP !== "GOOGLE" && idP !== "AZUREAD"))
-    return { orgUsername, orgId: undefined };
-  const existingOrg = await prisma.team.findFirst({
-    where: {
-      organizationSettings: {
-        isOrganizationVerified: true,
-        orgAutoAcceptEmail: apexDomain,
-      },
-    },
-    select: {
-      id: true,
-    },
-  });
-  return { orgUsername, orgId: existingOrg?.id };
-};
 
 /**
  * Authorize function for credentials provider
@@ -1117,11 +1096,8 @@ export const getOptions = ({
           return `/auth/error?error=wrong-provider&provider=${existingUserWithEmail.identityProvider}`;
         }
 
-        // Associate with organization if enabled by flag and idP is Google or Azure AD
-        const { orgUsername, orgId } = await checkIfUserShouldBelongToOrg(idP, user.email);
-
         try {
-          const newUsername = orgId ? slugify(orgUsername) : usernameSlug(user.name);
+          const newUsername = usernameSlug(user.name);
           const newUser = await prisma.user.create({
             data: {
               // Slugify the incoming name and append a few random characters to
@@ -1133,13 +1109,6 @@ export const getOptions = ({
               email: user.email,
               identityProvider: idP,
               identityProviderId: account.providerAccountId,
-              ...(orgId && {
-                verified: true,
-                organization: { connect: { id: orgId } },
-                teams: {
-                  create: { role: MembershipRole.MEMBER, accepted: true, team: { connect: { id: orgId } } },
-                },
-              }),
               creationSource: CreationSource.WEBAPP,
             },
           });
@@ -1203,11 +1172,9 @@ export const getOptions = ({
           const clickId = getDubId();
           // check if there's a clickId (dub_id) cookie set by @dub/analytics
           if (clickId) {
-            // here we use waitUntil – meaning this code will run async to not block the main thread
-            waitUntil(
-              // if so, send a lead event to Dub
-              // @see https://d.to/conversions/next-auth
-              dub.track.lead({
+            // Fire-and-forget so the sign-in flow is not blocked.
+            void dub.track
+              .lead({
                 clickId,
                 eventName: "Sign Up",
                 externalId: user.id.toString(),
@@ -1215,7 +1182,7 @@ export const getOptions = ({
                 customerEmail: user.email,
                 customerAvatar: user.image,
               })
-            );
+              .catch(() => undefined);
           }
         }
       }

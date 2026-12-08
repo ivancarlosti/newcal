@@ -38,8 +38,8 @@ pulls that image.
 git clone https://github.com/ivancarlosti/newcal.git
 cd newcal/docker
 cp .env.example .env
-# set POSTGRES_PASSWORD, NEXTAUTH_SECRET, CALENDSO_ENCRYPTION_KEY and
-# NEXT_PUBLIC_WEBAPP_URL
+# set POSTGRES_PASSWORD, NEXTAUTH_SECRET, CALENDSO_ENCRYPTION_KEY,
+# JWT_SECRET and NEXT_PUBLIC_WEBAPP_URL
 docker compose up -d
 ```
 
@@ -60,8 +60,9 @@ Full instructions: [docs/docker.md](docs/docker.md). Integration policy:
 - Rescheduling, cancellation, e-mail notifications, embeds and the tRPC API.
 - Postgres migrations and an App Store sync that runs at container start.
 
-The optional Platform API v2 (`apps/api/v2`) is not part of the image; it can be
-built from source for API-only deployments.
+The newest Platform API v2 (`apps/api/v2`, NestJS) ships in the same image and is
+started as the `newcal-api` Compose service on port `3004`. The legacy API proxy
+and old API versions are not part of New Cal.
 
 ## Development
 

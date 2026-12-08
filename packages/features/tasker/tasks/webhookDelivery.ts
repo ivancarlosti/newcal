@@ -13,7 +13,7 @@ import type { ILogger } from "@calcom/lib/tasker/types";
  * - Building versioned webhook payloads
  * - Sending HTTP requests to subscriber URLs
  *
- * This handler can be deployed to trigger.dev for scalability.
+ * This handler runs in-process through the internal tasker.
  */
 
 const log: ILogger = logger.getSubLogger({ prefix: ["webhookDelivery"] });

@@ -22,13 +22,13 @@ The Tasker pattern is needed to streamline the execution of non-critical tasks i
 
 4. **Task cancellation**: Occasionally, it's necessary to cancel a scheduled task due to changing requirements or user actions. The Tasker pattern supports task cancellation, enabling previously scheduled tasks to be revoked or removed from the queue before execution.
 
-5. **Flexible implementation**: The Tasker pattern allows for flexibility in implementation by providing a base structure (`InternalTasker`) that can be extended or replaced with third-party services (`TriggerDevTasker`, `AwsSqsTasker`, etc.). This modularity ensures that the task execution mechanism can be adapted to suit different application requirements or environments.
+5. **Flexible implementation**: The Tasker pattern allows for flexibility in implementation by providing a base structure (`InternalTasker`) that can be extended or replaced with third-party services (`AwsSqsTasker`, etc.). This modularity ensures that the task execution mechanism can be adapted to suit different application requirements or environments.
 
 Overall, the Tasker pattern enhances the reliability, performance, and maintainability by managing non-critical tasks in a systematic and efficient manner. It abstracts away the complexities of task execution, allowing developers to focus on core application logic while ensuring timely and reliable execution of background tasks.
 
 ## How does it work?
 
-Since the Tasker is a pattern on itself, it will depend on the actual implementation. For example, a `TriggerDevTasker` will work very differently from an `AwsSqsTasker`.
+Since the Tasker is a pattern on itself, it will depend on the actual implementation. For example, an `AwsSqsTasker` will work very differently from the internal database queue.
 
 For simplicity sake will explain how the `InternalTasker` works:
 
@@ -90,4 +90,3 @@ You can also take some inspiration by looking into previous attempts to add vari
 - [feat: add opt-in ready-to-deploy message queue (QStash+Next.js functions)](https://github.com/calcom/cal.diy/pull/12658)
 - [feat: Implement A Message Queuing System](https://github.com/calcom/cal.diy/pull/12655)
 - [Message Queuing System](https://github.com/calcom/cal.diy/pull/12654)
-- [feat: Message Queuing System using Trigger.dev](https://github.com/calcom/cal.diy/pull/12641)

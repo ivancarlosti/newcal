@@ -36,7 +36,6 @@ interface BookingAuditTaskerProducerServiceDeps {
  * Producer that uses Tasker for local/background job processing.
  * Task processing is handled by BookingAuditTaskConsumer.
  *
- * For future migration to trigger.dev, create BookingAuditTriggerProducerService
  * that implements the same BookingAuditProducerService interface.
  */
 export class BookingAuditTaskerProducerService implements BookingAuditProducerService {

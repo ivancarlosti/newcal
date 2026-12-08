@@ -111,8 +111,6 @@ packages/**/.yarn/ci-cache/
 # Spec drafts (rough work, not ready for review)
 specs/**/_drafts/
 
-# trigger.dev
-.trigger
 agents/devin-knowledge.json
 
 # pagefind

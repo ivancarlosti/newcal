@@ -26,7 +26,6 @@ export const REDIRECT_APPS = [
   "n8n",
   "pipedream",
   "raycast",
-  "retell-ai",
   "synthflow",
   "telli",
   "vimcal",

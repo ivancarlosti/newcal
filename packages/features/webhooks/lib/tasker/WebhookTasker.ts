@@ -3,14 +3,13 @@ import type { ILogger } from "@calcom/lib/tasker/types";
 
 import type { WebhookTaskPayload } from "../types/webhookTask";
 import type { WebhookSyncTasker } from "./WebhookSyncTasker";
-import type { WebhookTriggerTasker } from "./WebhookTriggerTasker";
 import type { IWebhookTasker, WebhookDeliveryResult } from "./types";
 
 /**
  * Dependencies for WebhookTasker
  */
 export interface WebhookTaskerDependencies {
-  asyncTasker: WebhookTriggerTasker;
+  asyncTasker: WebhookSyncTasker;
   syncTasker: WebhookSyncTasker;
   logger: ILogger;
 }
@@ -19,19 +18,9 @@ export interface WebhookTaskerDependencies {
  * Webhook Tasker with Async/Sync Fallback
  *
  * This tasker automatically selects the appropriate execution mode:
- * - Production (ENABLE_ASYNC_TASKER=true): Uses WebhookTriggerTasker to queue tasks via trigger.dev
- * - E2E Tests (ENABLE_ASYNC_TASKER=false): Uses WebhookSyncTasker for immediate execution
- *
- * The base Tasker class handles the mode selection based on environment variables:
- * - ENABLE_ASYNC_TASKER (automatically false in E2E tests)
- * - TRIGGER_SECRET_KEY
- * - TRIGGER_API_URL
- *
- * This pattern ensures webhooks are delivered immediately in E2E tests
- * without requiring trigger.dev or the cron job that processes queued tasks.
- *
- * This follows the same pattern as BookingEmailAndSmsTasker and
- * PlatformOrganizationBillingTasker.
+ * New Cal always delivers webhooks in-process: there is no external queue or
+ * third-party runner. The async tasker slot exists only because the generic
+ * Tasker base class keeps both slots.
  */
 export class WebhookTasker extends Tasker<IWebhookTasker> {
   constructor(dependencies: WebhookTaskerDependencies) {

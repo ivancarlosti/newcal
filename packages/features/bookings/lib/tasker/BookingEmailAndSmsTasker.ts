@@ -4,11 +4,10 @@ import type { ILogger } from "@calcom/lib/tasker/types";
 import { SchedulingType } from "@calcom/prisma/client";
 
 import { BookingEmailAndSmsSyncTasker } from "./BookingEmailAndSmsSyncTasker";
-import { BookingEmailAndSmsTriggerDevTasker } from "./BookingEmailAndSmsTriggerTasker";
 import { BookingEmailAndSmsTaskPayload, IBookingEmailAndSmsTasker } from "./types";
 
 export interface IBookingEmailAndSmsTaskerDependencies {
-  asyncTasker: BookingEmailAndSmsTriggerDevTasker;
+  asyncTasker: BookingEmailAndSmsSyncTasker;
   syncTasker: BookingEmailAndSmsSyncTasker;
   logger: ILogger;
 }

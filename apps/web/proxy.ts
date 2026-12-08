@@ -1,18 +1,9 @@
 import process from "node:process";
 import { getCspHeader, getCspNonce } from "@lib/csp";
-import { get } from "@vercel/edge-config";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-const safeGet = async <T = any>(key: string): Promise<T | undefined> => {
-  try {
-    return get<T>(key);
-  } catch (error) {
-    // Don't crash if EDGE_CONFIG env var is missing
-  }
-};
-
-// Vercel/Edge rejects non‑ASCII header values (see: https://github.com/vercel/next.js/issues/85631)
+// Proxy/edge runtimes reject non-ASCII header values.
 const isAscii = (s: string) => {
   for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) > 0x7f) return false;
   return true;
@@ -71,7 +62,7 @@ const proxy = async (req: NextRequest): Promise<NextResponse<unknown>> => {
   const requestHeaders = new Headers(reqWithEnrichedHeaders.headers);
 
   if (url.pathname.startsWith("/api/auth/signup")) {
-    const isSignupDisabled = await safeGet<boolean>("isSignupDisabled");
+    const isSignupDisabled = process.env.NEXT_PUBLIC_DISABLE_SIGNUP === "true";
     // If is in maintenance mode, point the url pathname to the maintenance page
     if (isSignupDisabled) {
       // TODO: Consider using responseWithHeaders here

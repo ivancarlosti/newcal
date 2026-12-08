@@ -107,7 +107,6 @@ const mockBuildCredentialCreateData = vi.fn();
 const mockUpdateProfilePhotoMicrosoft = vi.fn();
 const mockUpdateProfilePhotoGoogle = vi.fn();
 const mockGetIdentityProvider = vi.fn();
-const mockWaitUntil = vi.fn();
 const mockPrismaUserFindFirst = vi.fn();
 const mockPrismaUserCreate = vi.fn();
 const mockPrismaUserUpdate = vi.fn();
@@ -145,9 +144,6 @@ vi.mock("@calcom/features/auth/lib/outlook", () => ({
   OUTLOOK_LOGIN_ENABLED: true,
 }));
 
-vi.mock("@vercel/functions", () => ({
-  waitUntil: (...args: unknown[]) => mockWaitUntil(...args),
-}));
 
 vi.mock("@calcom/lib/default-cookies", () => ({
   defaultCookies: vi.fn(() => ({})),
@@ -498,8 +494,6 @@ describe("Azure AD signIn callback", () => {
     const adapterModule = await import("./next-auth-custom-adapter");
     (adapterModule.default as any).mockReturnValue({ linkAccount: mockLinkAccount });
     mockLinkAccount.mockResolvedValue(undefined);
-
-    mockWaitUntil.mockImplementation((p: Promise<any>) => p.catch(() => {}));
 
     const authModule = await import("./next-auth-options");
     getOptions = authModule.getOptions;

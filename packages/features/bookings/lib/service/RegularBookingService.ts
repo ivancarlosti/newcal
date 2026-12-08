@@ -56,7 +56,7 @@ import { getTranslation } from "@calcom/i18n/server";
 import { groupHostsByGroupId } from "@calcom/lib/bookings/hostGroupUtils";
 import { shouldIgnoreContactOwner } from "@calcom/lib/bookings/routing/utils";
 import { getVideoCallUrlFromCalEvent } from "@calcom/lib/CalEventParser";
-import { DEFAULT_GROUP_ID, ENABLE_ASYNC_TASKER } from "@calcom/lib/constants";
+import { DEFAULT_GROUP_ID } from "@calcom/lib/constants";
 import { ErrorCode } from "@calcom/lib/errorCodes";
 import { ErrorWithCode } from "@calcom/lib/errors";
 import { extractBaseEmail } from "@calcom/lib/extract-base-email";
@@ -2526,28 +2526,6 @@ async function handler(
       isTeamEventType,
     });
 
-    // Unused until we deploy to trigger.dev production
-    // for now we only enable for cal.com org and we keep our current email system
-    // cal.com org members will see emails in double while we test
-    if (ENABLE_ASYNC_TASKER && !noEmail && isBookingEmailSmsTaskerEnabled) {
-      try {
-        await deps.bookingEmailAndSmsTasker.send({
-          action: bookingEmailsAndSmsTaskerAction,
-          schedulingType: evtWithMetadata.eventType.schedulingType,
-          payload: {
-            bookingId: booking.id,
-            conferenceCredentialId,
-            platformClientId,
-            platformRescheduleUrl,
-            platformCancelUrl,
-            platformBookingUrl,
-            isRescheduledByBooker: reqBody.rescheduledBy === bookerEmail,
-          },
-        });
-      } catch (err) {
-        tracingLogger.error("bookingEmailAndSmsTasker error:", err);
-      }
-    }
   }
 
   // TODO: Refactor better so this booking object is not passed

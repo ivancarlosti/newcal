@@ -60,6 +60,10 @@ RUN yarn workspace @calcom/trpc run build
 RUN yarn --cwd packages/embeds/embed-core workspace @calcom/embed-core run build
 RUN yarn workspace @calcom/web run copy-app-store-static
 RUN yarn workspace @calcom/web run build
+# Newest Platform API (v2). The legacy API proxy is not part of New Cal.
+RUN yarn workspace @calcom/api-v2 run generate-schemas
+RUN yarn workspace @calcom/api-v2 run build:docker
+RUN yarn workspace @calcom/api-v2 run build
 RUN rm -rf node_modules/.cache .yarn/cache apps/web/.next/cache
 
 # ============================================================================

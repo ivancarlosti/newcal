@@ -13,7 +13,7 @@ import type { WebhookTaskPayload } from "../types/webhookTask";
  * 2. Calls WebhookTasker.deliverWebhook() with correct payloads
  *
  * Note: With the new WebhookTasker architecture:
- * - Async mode sends to trigger.dev (external service)
+ * - Delivery is always in-process (no external queue)
  * - Sync mode executes immediately via WebhookTaskConsumer
  *
  * Neither writes to the local Prisma Task table, so we mock

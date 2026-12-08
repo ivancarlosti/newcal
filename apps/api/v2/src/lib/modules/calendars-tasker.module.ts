@@ -3,7 +3,6 @@ import { Logger } from "@/lib/logger.bridge";
 import { CalendarsSyncTaskerService } from "@/lib/services/tasker/calendars-sync-tasker.service";
 import { CalendarsTaskService } from "@/lib/services/tasker/calendars-task.service";
 import { CalendarsTasker } from "@/lib/services/tasker/calendars-tasker.service";
-import { CalendarsTriggerTaskerService } from "@/lib/services/tasker/calendars-trigger-tasker.service";
 import { PrismaModule } from "@/modules/prisma/prisma.module";
 
 @Module({
@@ -18,7 +17,6 @@ import { PrismaModule } from "@/modules/prisma/prisma.module";
     },
     CalendarsTaskService,
     CalendarsSyncTaskerService,
-    CalendarsTriggerTaskerService,
     CalendarsTasker,
   ],
   exports: [CalendarsTasker],

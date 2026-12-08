@@ -1,3 +1,4 @@
+import { INTERNAL_WEBAPP_URL } from "@calcom/lib/constants";
 import type { NextPageContext } from "next/types";
 import superjson from "superjson";
 
@@ -53,11 +54,7 @@ export const trpc: CreateTRPCNext<AppRouter, NextPageContext, null> = createTRPC
 >({
   config() {
     const url =
-      typeof window !== "undefined"
-        ? "/api/trpc"
-        : process.env.VERCEL_URL
-          ? `https://${process.env.VERCEL_URL}/api/trpc`
-          : `${process.env.NEXT_PUBLIC_WEBAPP_URL}/api/trpc`;
+      typeof window !== "undefined" ? "/api/trpc" : `${INTERNAL_WEBAPP_URL}/api/trpc`;
 
     /**
      * If you want to use SSR, you need to use the server's full URL

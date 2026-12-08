@@ -88,17 +88,17 @@ const ADOPTED = [
   },
   {
     n: 27271,
-    what: "Pre-built image by default and environment defaults in Compose (the API-v2 service is not part of this image).",
-    why: "New Cal Compose pulls the release image and defaults every non-secret value.",
+    what: "Pre-built image by default, environment defaults and the API behind its own service.",
+    why: "New Cal Compose pulls the release image, defaults every non-secret value and runs the newest Platform API as `newcal-api`.",
+  },
+  {
+    n: 28268,
+    what: "Run the Platform API v2 as a Compose service.",
+    why: "The image now builds apps/api/v2 and Compose exposes it; the legacy apps/api proxy was removed.",
   },
 ];
 
 const DEFERRED = [
-  {
-    n: 28268,
-    what: "Run the Platform API v2 as a Compose service.",
-    why: "API v2 is a separate NestJS build; this image ships the web app and its tRPC API. It stays out until the build includes it.",
-  },
   {
     n: 30602,
     what: "Ship Next.js standalone output to shrink the image.",

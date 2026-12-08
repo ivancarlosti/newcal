@@ -97,7 +97,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const h = await headers();
   const nonce = h.get("x-csp-nonce") ?? "";
 
-  const country = h.get("cf-ipcountry") || h.get("x-vercel-ip-country") || "Unknown";
+  const country = h.get("cf-ipcountry") || "Unknown";
 
   const { locale, direction, isEmbed, embedColorScheme } = await getInitialProps();
 

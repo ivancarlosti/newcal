@@ -12,11 +12,11 @@ export function parseIpFromHeaders(value: string | string[]) {
 /**
  * Tries to extract IP address from a request.
  *
- * Header priority (CF → Vercel setup):
+ * Header priority (Cloudflare/proxy setup):
  *  1. cf-connecting-ip  – set by Cloudflare with the real client IP
  *  2. true-client-ip    – set by Cloudflare (Enterprise / Managed Transforms)
- *  3. x-forwarded-for   – first IP is the real client; survives the CF → Vercel hop
- *  4. x-real-ip         – set by Vercel to the *connecting* IP (CF edge IP when
+ *  3. x-forwarded-for   – first IP is the real client; survives the Cloudflare/proxy hop
+ *  4. x-real-ip         – set by the edge proxy to the *connecting* IP (CF edge IP when
  *                         behind Cloudflare, so least reliable)
  *
  * @see https://github.com/vercel/examples/blob/main/edge-functions/ip-blocking/lib/get-ip.ts

@@ -33,6 +33,7 @@ sign-up in `docker/.env` (`NEXT_PUBLIC_DISABLE_SIGNUP=true`).
 | Path | Purpose |
 | --- | --- |
 | `apps/web` | Next.js scheduling application (booking pages, dashboard, tRPC API). |
+| `apps/api/v2` | Newest Platform API (NestJS), exposed by the `newcal-api` service. |
 | `packages/prisma` | Database schema and migrations. |
 | `packages/app-store` | Integration adapters and the policy that decides which ones are active. |
 | `docker/` | Compose stack and the documented environment file. |

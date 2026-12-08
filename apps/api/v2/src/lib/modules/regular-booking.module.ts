@@ -17,7 +17,6 @@ import { RegularBookingService } from "@/lib/services/regular-booking.service";
 import { BookingEmailAndSmsSyncTaskerService } from "@/lib/services/tasker/booking-emails-sms-sync-tasker.service";
 import { BookingEmailAndSmsTaskService } from "@/lib/services/tasker/booking-emails-sms-task.service";
 import { BookingEmailAndSmsTasker } from "@/lib/services/tasker/booking-emails-sms-tasker.service";
-import { BookingEmailAndSmsTriggerTaskerService } from "@/lib/services/tasker/booking-emails-sms-trigger-tasker.service";
 import { TaskerService } from "@/lib/services/tasker.service";
 import { PrismaModule } from "@/modules/prisma/prisma.module";
 
@@ -48,7 +47,6 @@ import { PrismaModule } from "@/modules/prisma/prisma.module";
     BookingEmailSmsService,
     BookingEmailAndSmsTaskService,
     BookingEmailAndSmsSyncTaskerService,
-    BookingEmailAndSmsTriggerTaskerService,
     BookingEmailAndSmsTasker,
     TaskerService,
     RegularBookingService,

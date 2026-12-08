@@ -70,10 +70,6 @@ export const extendEventData = (
   res: NextResponse | NextApiResponse,
   original: { page_url: string; isTeamBooking: boolean }
 ) => {
-  const onVercel =
-    typeof req.headers?.get === "function"
-      ? !!req.headers.get("x-vercel-id")
-      : !!(req.headers as { [key: string]: string })?.["x-vercel-id"];
   const pageUrl = original?.page_url || req.url || undefined;
   const cookies = req.cookies as { [key: string]: string };
   return {
@@ -86,7 +82,6 @@ export const extendEventData = (
         ? pageUrl?.includes("team/") || undefined
         : original?.isTeamBooking,
     referrer: "",
-    onVercel,
     isAuthorized: !!cookies["next-auth.session-token"] || !!cookies["__Secure-next-auth.session-token"],
     utc_time: new Date().toISOString(),
   };

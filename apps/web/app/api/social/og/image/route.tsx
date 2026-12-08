@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 import type { NextRequest } from "next/server";
-import type { SatoriOptions } from "satori";
 import { z, ZodError } from "zod";
 
 import { Meeting, App, Generic, getOGImageVersion } from "@calcom/lib/OgImages";
@@ -42,7 +41,7 @@ async function handler(req: NextRequest) {
       fetch(new URL("/fonts/Inter-Medium.ttf", WEBAPP_URL)).then((res) => res.arrayBuffer()),
     ]);
 
-    const fonts: SatoriOptions["fonts"] = [];
+    const fonts: Array<{ name: string; data: ArrayBuffer; weight: 400 | 500 | 600 }> = [];
 
     if (fontResults[1].status === "fulfilled") {
       fonts.push({ name: "inter", data: fontResults[1].value, weight: 400 });

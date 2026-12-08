@@ -10,7 +10,7 @@ import { type Tasker, type TaskerTypes } from "./tasker";
 export class TaskerFactory {
   createTasker(type?: TaskerTypes): Tasker {
     // TODO: Add more alternative Taskers in the future:
-    // RedisTasker, TriggerDevTasker, TemporalIOTasker, AWSSQSTasker, etc.
+    // RedisTasker, TemporalIOTasker, AWSSQSTasker, etc.
     // TODO: Uncomment the following line when RedisTasker is implemented.
     // if (type === "redis") return new RedisTasker();
     // For now, we only have the InternalTasker.

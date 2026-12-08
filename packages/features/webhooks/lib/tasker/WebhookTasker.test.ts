@@ -3,16 +3,9 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import type { WebhookTaskConsumer } from "../service/WebhookTaskConsumer";
 import type { WebhookTaskPayload } from "../types/webhookTask";
 import { WebhookSyncTasker } from "./WebhookSyncTasker";
-import { WebhookTriggerTasker } from "./WebhookTriggerTasker";
 
 vi.mock("nanoid", () => ({
   nanoid: vi.fn().mockReturnValue("test123456"),
-}));
-
-vi.mock("./trigger/deliver-webhook", () => ({
-  deliverWebhook: {
-    trigger: vi.fn().mockResolvedValue({ id: "trigger-task-id-123" }),
-  },
 }));
 
 const createMockWebhookTaskPayload = (): WebhookTaskPayload => ({
@@ -70,30 +63,5 @@ describe("WebhookSyncTasker", () => {
     vi.mocked(mockWebhookTaskConsumer.processWebhookTask).mockRejectedValueOnce(error);
 
     await expect(syncTasker.deliverWebhook(payload)).rejects.toThrow("Consumer processing failed");
-  });
-});
-
-describe("WebhookTriggerTasker", () => {
-  let triggerTasker: WebhookTriggerTasker;
-  let mockLogger: { info: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mockLogger = {
-      info: vi.fn(),
-      error: vi.fn(),
-    };
-
-    triggerTasker = new WebhookTriggerTasker({
-      logger: mockLogger as never,
-    });
-  });
-
-  it("should trigger webhook delivery via trigger.dev", async () => {
-    const payload = createMockWebhookTaskPayload();
-
-    const result = await triggerTasker.deliverWebhook(payload);
-
-    expect(result.taskId).toBe("trigger-task-id-123");
   });
 });

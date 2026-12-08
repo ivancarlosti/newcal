@@ -20,14 +20,14 @@ import { SeatRescheduledAuditActionService } from "../actions/SeatRescheduledAud
  * BookingAuditProducerService Interface
  *
  * Producer abstraction for queueing booking audit tasks.
- * Allows for multiple implementations (e.g., Tasker, Trigger.dev).
+ * Allows for multiple in-process implementations.
  *
  * Uses specialized methods per action type for better TypeScript performance
  * and type safety, avoiding large discriminated unions.
  *
  * Implementations:
  * - BookingAuditTaskerProducerService: Uses Tasker for local/background jobs
- * - BookingAuditTriggerProducerService: (Future) Uses Trigger.dev for cloud jobs
+ * - BookingAuditTaskerProducerService: Uses the internal tasker
  */
 export interface BookingAuditProducerService {
   queueCreatedAudit(params: {

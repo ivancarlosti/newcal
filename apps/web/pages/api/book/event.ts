@@ -1,9 +1,6 @@
 import process from "node:process";
 import { getServerSession } from "@calcom/features/auth/lib/getServerSession";
 import { getRegularBookingService } from "@calcom/features/bookings/di/RegularBookingService.container";
-import { BotDetectionService } from "@calcom/features/bot-detection";
-import { EventTypeRepository } from "@calcom/features/eventtypes/repositories/eventTypeRepository";
-import { FeaturesRepository } from "@calcom/features/flags/features.repository";
 import { checkRateLimitAndThrowError } from "@calcom/lib/checkRateLimitAndThrowError";
 import getIP from "@calcom/lib/getIP";
 import { checkCfTurnstileToken } from "@calcom/lib/server/checkCfTurnstileToken";
@@ -23,16 +20,6 @@ async function handler(req: NextApiRequest & { userId?: number; traceContext: Tr
       remoteIp: userIp,
     });
   }
-
-  // Check for bot detection using feature flag
-  const featuresRepository = new FeaturesRepository(prisma);
-  const eventTypeRepository = new EventTypeRepository(prisma);
-  const botDetectionService = new BotDetectionService(featuresRepository, eventTypeRepository);
-
-  await botDetectionService.checkBotDetection({
-    eventTypeId: req.body.eventTypeId,
-    headers: req.headers,
-  });
 
   await checkRateLimitAndThrowError({
     rateLimitingType: "core",

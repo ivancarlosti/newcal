@@ -113,7 +113,7 @@ export interface QueueOOOWebhookParams extends BaseQueueWebhookParams {
  * It only queues tasks via Tasker, which will be processed by WebhookTaskConsumer.
  *
  * This allows the producer to stay in the main app while the consumer
- * can be deployed to trigger.dev for scalability.
+ * runs in-process and can be replaced by another producer later.
  */
 export interface IWebhookProducerService {
   /**

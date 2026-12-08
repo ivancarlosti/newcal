@@ -5,18 +5,12 @@ import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { Tooltip } from "../tooltip";
 import { Badge } from "./Badge";
 
-export const CreditsBadge = function CreditsBadge({
-  teamId,
-  isOrganization = false,
-}: {
-  teamId?: number;
-  isOrganization?: boolean;
-}) {
+export const CreditsBadge = function CreditsBadge({ teamId }: { teamId?: number }) {
   const { t } = useLocale();
 
   const getBillingPath = () => {
     if (!teamId) return "/settings/billing";
-    return isOrganization ? "/settings/organizations/billing" : `/settings/teams/${teamId}/billing`;
+    return `/settings/teams/${teamId}/billing`;
   };
 
   return (

@@ -3,7 +3,6 @@ import { bindModuleToClassOnToken, createModule, type ModuleLoader } from "@calc
 import { moduleLoader as loggerServiceModule } from "@calcom/features/di/shared/services/logger.service";
 
 import { moduleLoader as BookingEmailAndSmsSyncTasker } from "./BookingEmailAndSmsSyncTasker.module";
-import { moduleLoader as BookingEmailAndSmsTriggerTasker } from "./BookingEmailAndSmsTriggerDevTasker.module";
 import { BOOKING_EMAIL_SMS_TASKER_DI_TOKENS } from "./tokens";
 
 const thisModule = createModule();
@@ -16,7 +15,7 @@ const loadModule = bindModuleToClassOnToken({
   classs: BookingEmailAndSmsTasker,
   depsMap: {
     logger: loggerServiceModule,
-    asyncTasker: BookingEmailAndSmsTriggerTasker,
+    asyncTasker: BookingEmailAndSmsSyncTasker,
     syncTasker: BookingEmailAndSmsSyncTasker,
   },
 });

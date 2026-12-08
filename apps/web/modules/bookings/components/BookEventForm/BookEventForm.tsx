@@ -75,7 +75,6 @@ export const BookEventForm = ({
   const isPlatformBookerEmbed = useIsPlatformBookerEmbed();
   const { timeFormat, timezone } = useBookerTime();
 
-  const [responseVercelIdHeader] = useState<string | null>(null);
   const { t, i18n } = useLocale();
 
   const isPaidEvent = useMemo(() => {
@@ -143,7 +142,6 @@ export const BookEventForm = ({
                 globalError: errors.formErrors,
                 dataError: errors.dataErrors,
                 t,
-                responseVercelIdHeader,
                 timeFormat,
                 timezone,
                 language: i18n.language,
@@ -264,7 +262,6 @@ const getError = ({
   globalError,
   dataError,
   t,
-  responseVercelIdHeader,
   timeFormat,
   timezone,
   language,
@@ -276,7 +273,6 @@ const getError = ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   dataError: any;
   t: TFunction;
-  responseVercelIdHeader: string | null;
   timeFormat: TimeFormat;
   timezone: string;
   language: string;
@@ -307,7 +303,7 @@ const getError = ({
 
   return error?.message ? (
     <>
-      {responseVercelIdHeader ?? ""} {t(messageKey, { date, count })}
+      {t(messageKey, { date, count })}
       {error.data?.traceId && (
         <div className="mt-2 text-xs text-subtle">
           <span className="font-medium">{t("trace_reference_id")}:</span>

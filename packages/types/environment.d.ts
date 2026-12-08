@@ -49,10 +49,6 @@ declare namespace NodeJS {
     /** @deprecated use `NEXT_PUBLIC_WEBAPP_URL` */
     readonly NEXT_PUBLIC_APP_BASE_URL: string;
     readonly NEXT_PUBLIC_WEBAPP_URL: string;
-    /** The Environment that the app is deployed an running on. */
-    readonly VERCEL_ENV: "production" | "preview" | "development" | undefined;
-    /** The URL of the deployment. Example: my-site-7q03y4pi5.vercel.app. */
-    readonly VERCEL_URL: string | undefined;
     /**
      * Set it to "1" if you need to run E2E tests locally
      **/

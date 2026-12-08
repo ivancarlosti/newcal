@@ -25,9 +25,7 @@ const logger: Logger = new Logger("Bootstrap");
 
 export const bootstrap = (app: NestExpressApplication): NestExpressApplication => {
   try {
-    if (!process.env.VERCEL) {
-      app.enableShutdownHooks();
-    }
+    app.enableShutdownHooks();
     app.enableVersioning({
       type: VersioningType.CUSTOM,
       extractor: (request: unknown) => {

@@ -3,7 +3,6 @@ import { moduleLoader as loggerServiceModule } from "@calcom/features/di/shared/
 import { CalendarsTasker } from "@calcom/features/calendars/lib/tasker/CalendarsTasker";
 
 import { moduleLoader as calendarsSyncTaskerModuleLoader } from "./CalendarsSyncTasker.module";
-import { moduleLoader as calendarsTriggerTaskerModuleLoader } from "./CalendarsTriggerTasker.module";
 import { CALENDARS_TASKER_DI_TOKENS } from "./tokens";
 
 const thisModule = createModule();
@@ -18,7 +17,7 @@ const loadModule = bindModuleToClassOnToken({
   depsMap: {
     logger: loggerServiceModule,
     syncTasker: calendarsSyncTaskerModuleLoader,
-    asyncTasker: calendarsTriggerTaskerModuleLoader,
+    asyncTasker: calendarsSyncTaskerModuleLoader,
   },
 });
 

@@ -27,6 +27,7 @@ Edit `.env` and set at least:
 POSTGRES_PASSWORD=<openssl rand -hex 24>
 NEXTAUTH_SECRET=<openssl rand -base64 32>
 CALENDSO_ENCRYPTION_KEY=<openssl rand -base64 24>
+JWT_SECRET=<openssl rand -base64 32>
 NEXT_PUBLIC_WEBAPP_URL=http://localhost:3000
 ```
 
@@ -57,6 +58,7 @@ owner. After that, set `NEXT_PUBLIC_DISABLE_SIGNUP=true` in `.env` and run
 | `newcal` | `ghcr.io/ivancarlosti/newcal:<version>` | Web app, tRPC API, booking pages, migrations and App Store sync. |
 | `db` | `postgres:17-alpine` | Persistent database (`newcal-db` volume). |
 | `redis` | `redis:7-alpine` | Cache used for rate limits and booking locks (`newcal-redis` volume). |
+| `newcal-api` | same New Cal image | Newest Platform API v2 (NestJS), port `3004`. |
 | `mailpit` | `axllent/mailpit` | Optional (`--profile mail`) local SMTP catcher. |
 | `studio` | same New Cal image | Optional (`--profile studio`) Prisma Studio on `127.0.0.1:5555`. |
 
@@ -87,6 +89,8 @@ The values that matter on every deployment:
 | `NEXTAUTH_SECRET` | yes | Signs session cookies. Rotating it logs everyone out. |
 | `CALENDSO_ENCRYPTION_KEY` | yes | Encrypts stored integration credentials. Losing it disconnects every app. |
 | `POSTGRES_PASSWORD` | yes | Used by the bundled database and the app. |
+| `JWT_SECRET` | yes | Signs Platform API v2 access tokens. |
+| `API_PORT` | no | Platform API port, default `3004`. |
 | `POSTGRES_USER`, `POSTGRES_DB` | no | Default `newcal` / `newcal`. |
 | `NEWCAL_PORT` | no | Host port, default `3000`. |
 | `NEWCAL_VERSION` | no | Image tag, default `latest`. Pin releases in production. |
@@ -173,9 +177,10 @@ Use it with Compose by setting `NEWCAL_IMAGE=ghcr.io/ivancarlosti/newcal` and
 
 ## Notes and limits
 
-- The image ships the web application and the tRPC API it uses. The optional
-  Platform API v2 (`apps/api/v2`) is not part of this image; it can be built and
-  run from source for API-only deployments.
+- The image ships the web application, the tRPC API and the newest Platform API
+  v2 (`apps/api/v2`, NestJS). Compose starts the API as `newcal-api` on
+  `API_PORT` (default `3004`); the old API proxy and older API versions are gone.
+  Platform API docs are served at `/docs`.
 - One replica per deployment. Sessions, rate limits and the App Store sync are
   designed for a single web process; Redis is already wired if you later split
   the cache out.

@@ -12,10 +12,6 @@ export function filterReqHeaders(headers: IncomingHttpHeaders): Partial<Incoming
     "X-Forwarded-Host": headers["x-forwarded-host"],
     "CF-Connecting-IP": headers["cf-connecting-ip"],
     "CloudFront-Viewer-Address": headers["cloudfront-viewer-address"],
-    "X-Vercel-Id": headers["x-vercel-id"],
-    "X-Vercel-Deployment-Url": headers["x-vercel-deployment-url"],
-    "X-Vercel-Country": headers["x-vercel-country"],
-    "X-Vercel-Region": headers["x-vercel-region"],
     Host: headers["Host"] ?? headers["host"],
   };
 }

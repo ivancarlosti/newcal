@@ -117,14 +117,14 @@ base commit; they are listed so the decision is explicit.
 | #30359 | Bind Redis and Prisma Studio to loopback in Compose. | Already merged upstream before the base commit; New Cal keeps the loopback-only binds. |
 | #30372 | Default Compose database/Redis variables and give Studio its own health probe. | `cp .env.example .env && docker compose up` must work; the image health check targets :3000. |
 | #30361 | Do not use a floating Postgres tag. | New Cal pins postgres:17-alpine instead of `postgres:latest`. |
-| #27271 | Pre-built image by default and environment defaults in Compose (the API-v2 service is not part of this image). | New Cal Compose pulls the release image and defaults every non-secret value. |
+| #27271 | Pre-built image by default, environment defaults and the API behind its own service. | New Cal Compose pulls the release image, defaults every non-secret value and runs the newest Platform API as `newcal-api`. |
+| #28268 | Run the Platform API v2 as a Compose service. | The image now builds apps/api/v2 and Compose exposes it; the legacy apps/api proxy was removed. |
 
 
 ## Deferred with a reason
 
 | PR | Change | Why it is not in this tree |
 | --- | --- | --- |
-| #28268 | Run the Platform API v2 as a Compose service. | API v2 is a separate NestJS build; this image ships the web app and its tRPC API. It stays out until the build includes it. |
 | #30602 | Ship Next.js standalone output to shrink the image. | Upstream's patch needs an esbuild binary that is not in the lockfile. Functional but not adopted until the bundle step is reproducible. |
 | #26444 | Lazy-load App Store imports. | Large generated-code change; the New Cal policy already removes most apps from the registry and the build. |
 | #30635 | SBOM attestations for Docker images. | Belongs to the shared build workflow, which this repository must not modify. |

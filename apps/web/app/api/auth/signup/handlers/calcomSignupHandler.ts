@@ -4,7 +4,6 @@ import { getLocaleFromRequest } from "@calcom/features/auth/lib/getLocaleFromReq
 import { sendEmailVerification } from "@calcom/features/auth/lib/verifyEmail";
 import { SIGNUP_ERROR_CODES } from "@calcom/features/auth/signup/constants";
 import { createOrUpdateMemberships } from "@calcom/features/auth/signup/utils/createOrUpdateMemberships";
-import { joinAnyChildTeamOnOrgInvite } from "@calcom/features/auth/signup/utils/organization";
 import { prefillAvatar } from "@calcom/features/auth/signup/utils/prefillAvatar";
 import {
   findTokenByToken,
@@ -182,19 +181,9 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
       where: {
         id: foundToken.teamId,
       },
-      include: {
-        parent: {
-          select: {
-            id: true,
-            slug: true,
-            organizationSettings: true,
-          },
-        },
-        organizationSettings: true,
-      },
     });
     if (team) {
-      const organizationId = team.isOrganization ? team.id : (team.parent?.id ?? null);
+      const organizationId = null;
 
       if (username) {
         const existingUserByUsername = await userRepository.findByUsernameAndOrganizationId({
@@ -232,13 +221,6 @@ const handler: CustomNextApiHandler = async (body, usernameStatus, query) => {
         team,
       });
 
-      // Accept any child team invites for orgs.
-      if (team.parent) {
-        await joinAnyChildTeamOnOrgInvite({
-          userId: user.id,
-          org: team.parent,
-        });
-      }
     }
 
     // Cleanup token after use

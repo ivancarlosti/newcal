@@ -2,7 +2,6 @@ import process from "node:process";
 import { sendEmailVerification } from "@calcom/features/auth/lib/verifyEmail";
 import { SIGNUP_ERROR_CODES } from "@calcom/features/auth/signup/constants";
 import { createOrUpdateMemberships } from "@calcom/features/auth/signup/utils/createOrUpdateMemberships";
-import { joinAnyChildTeamOnOrgInvite } from "@calcom/features/auth/signup/utils/organization";
 import { prefillAvatar } from "@calcom/features/auth/signup/utils/prefillAvatar";
 import {
   findTokenByToken,
@@ -79,30 +78,17 @@ export default async function handler(body: Record<string, string>) {
       where: {
         id: foundToken.teamId,
       },
-      include: {
-        parent: {
-          select: {
-            id: true,
-            slug: true,
-            organizationSettings: true,
-          },
-        },
-        organizationSettings: true,
-      },
     });
 
     if (team) {
-      const isInviteForATeamInOrganization = !!team.parent;
-      const isCheckingUsernameInGlobalNamespace = !team.isOrganization && !isInviteForATeamInOrganization;
-
-      if (isCheckingUsernameInGlobalNamespace) {
+      if (!team.isOrganization) {
         const isUsernameAvailable = !(await isUsernameReservedDueToMigration(correctedUsername));
         if (!isUsernameAvailable) {
           return NextResponse.json({ message: "A user exists with that username" }, { status: 409 });
         }
       }
 
-      const organizationId = team.isOrganization ? team.id : (team.parent?.id ?? null);
+      const organizationId = null;
 
       const existingUserByUsername = await userRepository.findByUsernameAndOrganizationId({
         username: correctedUsername,
@@ -139,13 +125,6 @@ export default async function handler(body: Record<string, string>) {
         team,
       });
 
-      // Accept any child team invites for orgs.
-      if (team.parent) {
-        await joinAnyChildTeamOnOrgInvite({
-          userId: user.id,
-          org: team.parent,
-        });
-      }
     }
 
     // Cleanup token after use

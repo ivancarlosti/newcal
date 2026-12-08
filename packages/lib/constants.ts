@@ -9,7 +9,6 @@ function ensureProtocol(url: string | undefined): string {
   return `https://${url}`;
 }
 
-const VERCEL_URL = process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : "";
 const RAILWAY_STATIC_URL = process.env.RAILWAY_STATIC_URL ? `https://${process.env.RAILWAY_STATIC_URL}` : "";
 const HEROKU_URL = process.env.HEROKU_APP_NAME ? `https://${process.env.HEROKU_APP_NAME}.herokuapp.com` : "";
 const RENDER_URL = process.env.RENDER_EXTERNAL_URL ? `https://${process.env.RENDER_EXTERNAL_URL}` : "";
@@ -22,7 +21,6 @@ export const SINGLE_ORG_SLUG = process.env.NEXT_PUBLIC_SINGLE_ORG_SLUG;
 /** https://app.cal.com */
 export const WEBAPP_URL =
   ensureProtocol(process.env.NEXT_PUBLIC_WEBAPP_URL) ||
-  VERCEL_URL ||
   RAILWAY_STATIC_URL ||
   HEROKU_URL ||
   RENDER_URL ||
@@ -48,14 +46,8 @@ export const COMPANY_NAME = process.env.NEXT_PUBLIC_COMPANY_NAME || "New Cal";
 export const SENDER_NAME = process.env.NEXT_PUBLIC_SENDGRID_SENDER_NAME || "New Cal";
 export const EMAIL_FROM_NAME = process.env.EMAIL_FROM_NAME || APP_NAME;
 
-// This is the URL from which all Cal Links and their assets are served.
-// Use website URL to make links shorter(cal.com and not app.cal.com)
-// As website isn't setup for preview environments, use the webapp url instead
-// If it's a .vercel.app domain, keep it.
-// Else use the website url if defined and finally fallback to the webapp url
-export const CAL_URL = new URL(WEBAPP_URL).hostname.endsWith(".vercel.app")
-  ? WEBAPP_URL
-  : ensureProtocol(process.env.NEXT_PUBLIC_WEBSITE_URL) || WEBAPP_URL;
+// Public origin used in links and assets.
+export const CAL_URL = ensureProtocol(process.env.NEXT_PUBLIC_WEBSITE_URL) || WEBAPP_URL;
 
 export const IS_CALCOM =
   WEBAPP_URL &&
@@ -103,7 +95,7 @@ export const PUBLIC_QUICK_AVAILABILITY_ROLLOUT =
   parseInt(process.env.NEXT_PUBLIC_QUICK_AVAILABILITY_ROLLOUT ?? "", 10) || 0;
 
 /** @deprecated use `WEBAPP_URL` */
-export const NEXT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_WEBAPP_URL || `https://${process.env.VERCEL_URL}`;
+export const NEXT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_WEBAPP_URL || "http://localhost:3000";
 export const LOGO = "/calcom-logo-white-word.svg";
 export const LOGO_DARK = "/cal-logo-word-black.svg";
 export const LOGO_ICON = "/cal-com-icon-white.svg";
@@ -141,13 +133,9 @@ export const FULL_NAME_LENGTH_MAX_LIMIT = 50;
 export const API_NAME_LENGTH_MAX_LIMIT = 80;
 export const MINUTES_TO_BOOK = process.env.NEXT_PUBLIC_MINUTES_TO_BOOK || "5";
 export const ENABLE_PROFILE_SWITCHER = process.env.NEXT_PUBLIC_ENABLE_PROFILE_SWITCHER === "1";
-// Needed for orgs
+// Hosts and reserved subdomains
 export const ALLOWED_HOSTNAMES = JSON.parse(`[${process.env.ALLOWED_HOSTNAMES || ""}]`) as string[];
 export const RESERVED_SUBDOMAINS = JSON.parse(`[${process.env.RESERVED_SUBDOMAINS || ""}]`) as string[];
-
-export const ORGANIZATION_SELF_SERVE_PRICE = parseFloat(
-  process.env.NEXT_PUBLIC_ORGANIZATIONS_SELF_SERVE_PRICE_NEW || "37"
-);
 
 // Needed for emails in E2E
 export const IS_MAILHOG_ENABLED = process.env.E2E_TEST_MAILHOG_ENABLED === "1";
@@ -252,18 +240,6 @@ export const CAL_AI_PHONE_NUMBER_MONTHLY_PRICE = (() => {
   return Number.isFinite(parsed) ? parsed : 5;
 })();
 
-// Retell AI test mode configuration
-export const RETELL_AI_TEST_MODE = process.env.RETELL_AI_TEST_MODE === "true";
-export const RETELL_AI_TEST_EVENT_TYPE_MAP = (() => {
-  if (!process.env.RETELL_AI_TEST_EVENT_TYPE_MAP) return null;
-  try {
-    return JSON.parse(process.env.RETELL_AI_TEST_EVENT_TYPE_MAP);
-  } catch (e) {
-    console.warn("Failed to parse RETELL_AI_TEST_EVENT_TYPE_MAP", e);
-    return null;
-  }
-})();
-
 // Environment variable for configuring past booking reschedule behavior per team. A comma separated list of team IDs(e.g. '1,2,3')
 /* This is an internal environment variable and is not meant to be used by the self-hosters. It is planned to be removed later by either having it as an option in Event Type or by some other customer configurable approaches*/
 export const ENV_PAST_BOOKING_RESCHEDULE_CHANGE_TEAM_IDS =
@@ -272,15 +248,6 @@ export const ENV_PAST_BOOKING_RESCHEDULE_CHANGE_TEAM_IDS =
 // Cal Video (Daily) app identifiers
 export const CAL_VIDEO = "daily-video";
 export const CAL_VIDEO_TYPE = "daily_video";
-
-export const ORG_TRIAL_DAYS = process.env.STRIPE_ORG_TRIAL_DAYS
-  ? Math.max(0, parseInt(process.env.STRIPE_ORG_TRIAL_DAYS, 10))
-  : null;
-
-export const IS_API_V2_E2E = process.env.IS_E2E === "true";
-
-export const ENABLE_ASYNC_TASKER =
-  process.env.ENABLE_ASYNC_TASKER === "true" && !process.env.NEXT_PUBLIC_IS_E2E && !IS_API_V2_E2E;
 
 export const MICROSOFT_CALENDAR_SCOPES = [
   "User.Read",

@@ -47,7 +47,7 @@ export type { ConnectedDestinationCalendars } from "@calcom/features/calendars/l
 export { getConnectedDestinationCalendarsAndEnsureDefaultsInDb } from "@calcom/features/calendars/lib/getConnectedDestinationCalendars";
 export type { CityTimezones } from "@calcom/features/cityTimezones/cityTimezonesHandler";
 export { cityTimezonesHandler } from "@calcom/features/cityTimezones/cityTimezonesHandler";
-export { ENABLE_ASYNC_TASKER, MINUTES_TO_BOOK } from "@calcom/lib/constants";
+export { MINUTES_TO_BOOK } from "@calcom/lib/constants";
 export { TRPCError } from "@trpc/server";
 
 export { getAllUserBookings };

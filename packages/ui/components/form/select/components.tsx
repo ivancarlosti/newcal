@@ -58,10 +58,7 @@ export const OptionComponent = <
           {props.label || <>&nbsp;</>}
         </span>
         {(props.data as unknown as ExtendedOption).needsCredits ? (
-          <CreditsBadge
-            teamId={(props.data as unknown as ExtendedOption).creditsTeamId}
-            isOrganization={(props.data as unknown as ExtendedOption).isOrganization}
-          />
+          <CreditsBadge teamId={(props.data as unknown as ExtendedOption).creditsTeamId} />
         ) : (
           <></>
         )}

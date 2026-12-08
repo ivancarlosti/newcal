@@ -8,12 +8,10 @@ export type WebhookDeliveryResult = {
 };
 
 /**
- * Interface for webhook taskers (both sync and trigger.dev implementations)
+ * Interface for webhook taskers.
  *
- * This interface defines the contract for webhook delivery taskers.
- * Implementations include:
- * - WebhookSyncTasker: Executes immediately (for E2E tests)
- * - WebhookTriggerTasker: Queues to trigger.dev (for production)
+ * The only implementation is WebhookSyncTasker: delivery happens in-process
+ * immediately after the booking event.
  */
 export interface IWebhookTasker {
   deliverWebhook(payload: WebhookTaskPayload): Promise<WebhookDeliveryResult>;
