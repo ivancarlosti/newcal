@@ -95,10 +95,6 @@ export class AppModule implements NestModule {
           path: "/v2/billing/webhook",
           method: RequestMethod.POST,
         },
-        {
-          path: "/v2/webhooks/vercel/deployment-promoted",
-          method: RequestMethod.POST,
-        }
       )
       .apply(UrlencodedBodyMiddleware)
       .forRoutes(
