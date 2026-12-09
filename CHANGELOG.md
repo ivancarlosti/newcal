@@ -1,3 +1,10 @@
+# [2.1.0](https://github.com/ivancarlosti/newcal/compare/v2.0.1...v2.1.0) (2026-12-09)
+
+
+### Features
+
+* **app-store:** retire Cal Video and add RETIRED_APPS denylist ([4f09e97](https://github.com/ivancarlosti/newcal/commit/4f09e970359e081507fab63b2e656104743dfc71f1d6626d98ab7e9f7339d83f))
+
 ## [2.0.1](https://github.com/ivancarlosti/newcal/compare/v2.0.0...v2.0.1) (2026-12-08)
 
 

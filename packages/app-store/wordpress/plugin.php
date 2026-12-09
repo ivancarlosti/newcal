@@ -3,7 +3,7 @@
  * Plugin Name:       New Cal 
  * Plugin URI:        https://cal.com/apps/wordpress
  * Description:       Embed your New Cal in Wordpress
- * Version:           2.0.1
+ * Version:           2.1.0
  * Author:            Cal.com, Inc.
  * Author URI:        https://cal.com
  * License:           MIT
