@@ -73,6 +73,44 @@ The newest Platform API v2 (`apps/api/v2`, NestJS) ships in the same image and i
 started as the `newcal-api` Compose service on port `3004`. The legacy API proxy
 and old API versions are not part of New Cal.
 
+## Screenshots
+
+Real captures from a running New Cal instance with the demo seed data. The app
+supports both themes, so each main screen has a light and a dark variant.
+
+### Event types
+
+| Light | Dark |
+| --- | --- |
+| ![Event types in the light theme](docs/screenshots/light-event-types.png) | ![Event types in the dark theme](docs/screenshots/dark-event-types.png) |
+
+### Bookings
+
+| Light | Dark |
+| --- | --- |
+| ![Bookings in the light theme](docs/screenshots/light-bookings.png) | ![Bookings in the dark theme](docs/screenshots/dark-bookings.png) |
+
+### Availability
+
+| Light | Dark |
+| --- | --- |
+| ![Availability in the light theme](docs/screenshots/light-availability.png) | ![Availability in the dark theme](docs/screenshots/dark-availability.png) |
+
+### App store
+
+| Light | Dark |
+| --- | --- |
+| ![App store in the light theme](docs/screenshots/light-apps.png) | ![App store in the dark theme](docs/screenshots/dark-apps.png) |
+
+### Public booking page
+
+| Light | Dark |
+| --- | --- |
+| ![Public booking page in the light theme](docs/screenshots/light-booking-page.png) | ![Public booking page in the dark theme](docs/screenshots/dark-booking-page.png) |
+
+See [docs/screenshots.md](docs/screenshots.md) for how the captures are produced
+and what data they use.
+
 ## Development
 
 ```bash

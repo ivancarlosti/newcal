@@ -12,6 +12,7 @@ Docker environment.
 | --- | --- |
 | [Docker](docker.md) | Pull the release image, run `docker compose`, configure TLS, back up and update. |
 | [Integrations](apps.md) | Choose which apps exist with `NEWCAL_APPS_MODE`, `NEWCAL_ENABLED_APPS` and `NEWCAL_DISABLED_APPS`. |
+| [Screenshots](screenshots.md) | The main screens in light and dark themes, captured from a running instance with demo data. |
 | [Upstream](upstream.md) | Which Cal.diy commit New Cal is based on, licence and how updates are handled. |
 | [Upstream PR review](upstream-prs.md) | How every Cal.diy pull request was triaged and which fixes were adopted. |
 
