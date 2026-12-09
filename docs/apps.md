@@ -2,8 +2,8 @@
 
 Cal.diy ships around 100 App Store integrations. New Cal seeds and displays
 only the ones the Docker environment selects. This is deliberate: an instance
-that only needs Google Calendar and Cal Video should not show Salesforce,
-HubSpot, Zapier, 20 conferencing apps and every analytics pixel in the UI.
+that only needs Google Calendar and Google Meet should not show Salesforce,
+HubSpot, n8n, 20 conferencing apps and every analytics pixel in the UI.
 
 The policy is read at boot and every time the App Store is queried, so changing
 `docker/.env` only needs a restart — no image rebuild.
@@ -13,13 +13,17 @@ restart, not a new build), but a hidden app is never seeded, never listed, never
 installable and its credentials are never read. That is the difference between
 "the code exists in the image" and "the instance is connected to it".
 
+> Cal Video (Daily.co), Jitsi and the other integrations in `RETIRED_APPS` are
+> retired in New Cal: they are always denied by the app policy, are not seeded
+> or listed, and are no longer offered as locations or booking fallbacks.
+
 ## Modes
 
 | `NEWCAL_APPS_MODE` | What is active |
 | --- | --- |
 | `core` (default) | Calendars, video and payments that are useful without a hosted Cal.com account. |
 | `selected` | Only the apps listed in `NEWCAL_ENABLED_APPS`. |
-| `all` | Every integration, exactly like upstream Cal.diy. |
+| `all` | Every integration except retired apps. |
 | `none` | No optional integration at all. Internal booking-page templates still work. |
 
 `NEWCAL_ENABLED_APPS` adds apps to the current mode. `NEWCAL_DISABLED_APPS`
@@ -33,7 +37,7 @@ NEWCAL_DISABLED_APPS=paypal
 
 # Or start from nothing and pick exactly three
 # NEWCAL_APPS_MODE=selected
-# NEWCAL_ENABLED_APPS=caldav-calendar,jitsi,stripe
+# NEWCAL_ENABLED_APPS=caldav-calendar,zoom,stripe
 ```
 
 Restart to apply:
@@ -54,14 +58,13 @@ These are enabled by `NEWCAL_APPS_MODE=core`:
 | Category | Apps |
 | --- | --- |
 | Calendars | `apple-calendar`, `caldav-calendar`, `google-calendar`, `office365-calendar`, `ics-feed` |
-| Video | `daily-video` (Cal Video), `google-meet`, `msteams`, `zoom`, `jitsi` |
+| Video | `google-meet`, `msteams`, `zoom` |
 | Payments | `stripe`, `paypal` |
 
 An app is only usable when its own credentials are present. For example,
 `google-calendar` appears only after `GOOGLE_API_CREDENTIALS` is set; `zoom`
-needs `ZOOM_CLIENT_ID`/`ZOOM_CLIENT_SECRET`; `daily-video` needs
-`DAILY_API_KEY`. `jitsi`, `caldav-calendar`, `ics-feed` and `apple-calendar`
-work without a global OAuth client.
+needs `ZOOM_CLIENT_ID`/`ZOOM_CLIENT_SECRET`. `caldav-calendar`, `ics-feed` and
+`apple-calendar` work without a global OAuth client.
 
 ## Common recipes
 
@@ -99,11 +102,11 @@ MS_GRAPH_CLIENT_ID=...
 MS_GRAPH_CLIENT_SECRET=...
 ```
 
-### Cal Video plus every calendar, no CRM/analytics
+### Every calendar + Google Meet, no CRM/analytics
 
 ```dotenv
-NEWCAL_APPS_MODE=core
-DAILY_API_KEY=...
+NEWCAL_APPS_MODE=selected
+NEWCAL_ENABLED_APPS=apple-calendar,caldav-calendar,google-calendar,office365-calendar,ics-feed,google-meet
 ```
 
 ### Full upstream App Store
@@ -113,7 +116,8 @@ NEWCAL_APPS_MODE=all
 ```
 
 This is the old Cal.diy behaviour and the right choice if you want to browse and
-install anything. Individual apps still need their credentials to connect.
+install anything that New Cal still ships. Individual apps still need their
+credentials to connect; retired apps such as Cal Video stay denied.
 
 ## Where the policy is applied
 

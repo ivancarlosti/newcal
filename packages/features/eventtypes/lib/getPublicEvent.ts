@@ -1,4 +1,5 @@
 import process from "node:process";
+import { isAppAllowed } from "@calcom/app-store/appPolicy";
 import type { LocationObject } from "@calcom/app-store/locations";
 import { privacyFilteredLocations } from "@calcom/app-store/locations";
 import { getAppFromSlug } from "@calcom/app-store/utils";
@@ -319,9 +320,8 @@ export const getPublicEvent = async (
     if (preferedLocationType?.appSlug) {
       const foundApp = getAppFromSlug(preferedLocationType.appSlug);
       const appType = foundApp?.appData?.location?.type;
-      if (appType) {
+      if (foundApp && appType && isAppAllowed(foundApp.slug, foundApp.dirName)) {
         // Replace the location with the preferred location type
-        // This will still be default to daily if the app is not found
         locations = [{ type: appType, link: preferedLocationType.appLink }] as LocationObject[];
       }
     }

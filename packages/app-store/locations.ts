@@ -2,6 +2,7 @@
  * TODO: Consolidate this file with BookingLocationService and add tests
  */
 
+import { RETIRED_APPS } from "@calcom/app-store/appPolicy";
 import { appStoreMetadata } from "@calcom/app-store/bookerAppsMetaData";
 import logger from "@calcom/lib/logger";
 import { BookingStatus } from "@calcom/prisma/enums";
@@ -236,6 +237,9 @@ export const AppStoreLocationType: Record<string, string> = {};
 const locationsFromApps: EventLocationTypeFromApp[] = [];
 
 for (const [appName, meta] of Object.entries(appStoreMetadata)) {
+  if (RETIRED_APPS.some((retired) => retired === meta.slug || retired === meta.dirName)) {
+    continue;
+  }
   const location = meta.appData?.location;
   if (location) {
     // TODO: This template variable replacement should happen once during app-store:build.
@@ -433,7 +437,7 @@ export const getLocationValueForDB = (
   });
 
   if (bookingLocation.trim().length === 0) {
-    bookingLocation = DailyLocationType;
+    bookingLocation = "";
   }
 
   return { bookingLocation, conferenceCredentialId };

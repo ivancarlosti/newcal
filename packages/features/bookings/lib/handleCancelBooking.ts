@@ -1,5 +1,3 @@
-import { DailyLocationType } from "@calcom/app-store/constants";
-import { FAKE_DAILY_CREDENTIAL } from "@calcom/app-store/dailyvideo/lib/VideoApiAdapter";
 import { eventTypeMetaDataSchemaWithTypedApps } from "@calcom/app-store/zod-utils";
 import dayjs from "@calcom/dayjs";
 import { sendCancelledEmailsAndSMS } from "@calcom/emails/email-manager";
@@ -425,14 +423,6 @@ async function handler(input: CancelBookingInput, dependencies?: Dependencies) {
         log.error(`Error processing no-show fee for booking ${bookingToDelete.uid}:`, error);
       }
     }
-  }
-
-  /** TODO: Remove this without breaking functionality */
-  if (bookingToDelete.location === DailyLocationType) {
-    bookingToDelete.user.credentials.push({
-      ...FAKE_DAILY_CREDENTIAL,
-      teamId: null,
-    });
   }
 
   const isBookingInRecurringSeries = !!(

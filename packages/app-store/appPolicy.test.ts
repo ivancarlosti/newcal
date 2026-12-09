@@ -28,17 +28,17 @@ describe("New Cal app policy", () => {
   });
 
   it("adds apps to the core set", () => {
-    setEnv({ NEWCAL_ENABLED_APPS: "salesforce, zapier" });
+    setEnv({ NEWCAL_ENABLED_APPS: "salesforce, hubspot" });
     expect(isAppAllowed("google-calendar")).toBe(true);
     expect(isAppAllowed("salesforce")).toBe(true);
-    expect(isAppAllowed("zapier")).toBe(true);
-    expect(isAppAllowed("hubspot")).toBe(false);
+    expect(isAppAllowed("hubspot")).toBe(true);
+    expect(isAppAllowed("closecom")).toBe(false);
   });
 
   it("selects exactly the requested apps", () => {
-    setEnv({ NEWCAL_APPS_MODE: "selected", NEWCAL_ENABLED_APPS: "caldav-calendar,jitsi" });
+    setEnv({ NEWCAL_APPS_MODE: "selected", NEWCAL_ENABLED_APPS: "caldav-calendar,zoom" });
     expect(isAppAllowed("caldav-calendar")).toBe(true);
-    expect(isAppAllowed("jitsi")).toBe(true);
+    expect(isAppAllowed("zoom")).toBe(true);
     expect(isAppAllowed("google-calendar")).toBe(false);
   });
 
@@ -46,6 +46,16 @@ describe("New Cal app policy", () => {
     setEnv({ NEWCAL_APPS_MODE: "all", NEWCAL_DISABLED_APPS: "paypal" });
     expect(isAppAllowed("google-calendar")).toBe(true);
     expect(isAppAllowed("paypal")).toBe(false);
+  });
+
+  it("never allows retired apps", () => {
+    setEnv({ NEWCAL_APPS_MODE: "all" });
+    expect(isAppAllowed("daily-video")).toBe(false);
+    expect(isAppAllowed("dailyvideo")).toBe(false);
+    expect(isAppAllowed("jitsi")).toBe(false);
+    expect(isAppAllowed("zapier")).toBe(false);
+    expect(isAppAllowed("make")).toBe(false);
+    expect(isAppAllowed("vimcal")).toBe(false);
   });
 
   it("allows every app in all mode", () => {

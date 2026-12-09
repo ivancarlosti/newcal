@@ -4,7 +4,7 @@ import { getGoogleMeetCredential, TestData } from "@calcom/testing/lib/bookingSc
 
 import { describe, expect, it } from "vitest";
 
-import { DailyLocationType, MeetLocationType } from "../locations";
+import { MeetLocationType } from "../locations";
 import { getDefaultLocations } from "./getDefaultLocations";
 
 type User = {
@@ -50,7 +50,7 @@ describe("getDefaultLocation ", async () => {
       type: MeetLocationType,
     });
   });
-  it("should return calvideo when default conferencing app is not set", async () => {
+  it("should return no location when default conferencing app is not set", async () => {
     const user: User = {
       id: 101,
       email: "test@example.com",
@@ -65,11 +65,7 @@ describe("getDefaultLocation ", async () => {
       },
     });
     const res = await getDefaultLocations(user);
-    expect(res[0]).toEqual(
-      expect.objectContaining({
-        type: DailyLocationType,
-      })
-    );
+    expect(res).toEqual([]);
   });
 });
 

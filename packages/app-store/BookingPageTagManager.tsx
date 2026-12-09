@@ -1,4 +1,5 @@
 import { getEventTypeAppData } from "@calcom/app-store/_utils/getEventTypeAppData";
+import { RETIRED_APPS } from "@calcom/app-store/appPolicy";
 import { appStoreMetadata } from "@calcom/app-store/bookerAppsMetaData";
 import type { Tag } from "@calcom/app-store/types";
 import { sdkActionManager } from "@calcom/lib/sdk-event";
@@ -46,6 +47,9 @@ function getAnalyticsApps(eventType: Parameters<typeof getEventTypeAppData>[0]) 
   return Object.entries(appStoreMetadata).reduce(
     (acc, entry) => {
       const [appId, app] = entry;
+      if (RETIRED_APPS.some((retired) => retired === app.slug || retired === app.dirName)) {
+        return acc;
+      }
       const eventTypeAppData = getEventTypeAppData(eventType, appId as keyof typeof appDataSchemas);
 
       if (!eventTypeAppData || !app.appData?.tag) {

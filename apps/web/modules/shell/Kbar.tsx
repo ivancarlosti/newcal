@@ -1,6 +1,6 @@
 import { useSession } from "next-auth/react";
 
-import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
+import { getLocalAppMetadata } from "@calcom/app-store/utils";
 import dayjs from "@calcom/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import { isMac } from "@calcom/lib/isMac";
@@ -50,7 +50,7 @@ type AppAction = {
   keywords: string;
 };
 
-const getApps: AppAction[] = Object.values(appStoreMetadata).map(({ name, slug }) => ({
+const getApps: AppAction[] = getLocalAppMetadata().map(({ name, slug }) => ({
   id: slug,
   name,
   section: "Installable Apps",

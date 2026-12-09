@@ -1,7 +1,8 @@
 import { captureException } from "@sentry/nextjs";
 
-import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import { shouldEnableApp } from "@calcom/app-store/_utils/validateAppKeys";
+import { isAppAllowed } from "@calcom/app-store/appPolicy";
+import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import { prisma } from "@calcom/prisma";
 import type { Prisma } from "@calcom/prisma/client";
 
@@ -11,6 +12,10 @@ export class PrismaAppRepository {
 
     if (!appMetadata) {
       throw new Error(`App ${dirName} not found`);
+    }
+
+    if (!isAppAllowed(appMetadata.slug, appMetadata.dirName)) {
+      throw new Error(`App ${dirName} is not available in this installation`);
     }
 
     // Only enable if keys are valid (or app doesn't require keys)

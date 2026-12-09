@@ -6,6 +6,7 @@ import { useFormContext } from "react-hook-form";
 import type { CSSObjectWithLabel } from "react-select";
 import { components } from "react-select";
 
+import { isAppAllowed } from "@calcom/app-store/appPolicy";
 import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import {
   defaultLocations,
@@ -250,7 +251,7 @@ const getSelectedOption = (
     }
   }
 
-  return getLocationFromOptions("integrations:daily", options);
+  return options.find((group) => group.options.length > 0)?.options[0];
 };
 
 const HostLocationRow = ({
@@ -409,6 +410,7 @@ const getAllLocationOptions = (): AllLocationOption[] => {
   });
 
   Object.values(appStoreMetadata).forEach((app) => {
+    if (!isAppAllowed(app.slug, app.dirName)) return;
     const locationData = app.appData?.location;
     if (locationData && !seenValues.has(locationData.type)) {
       seenValues.add(locationData.type);
@@ -617,6 +619,7 @@ const buildFullLocationOptions = (
 
   const additionalOptions: TLocationOptions[number]["options"] = [];
   for (const app of Object.values(appStoreMetadata)) {
+    if (!isAppAllowed(app.slug, app.dirName)) continue;
     const locationData = app.appData?.location;
     if (!locationData || existingValues.has(locationData.type)) continue;
 

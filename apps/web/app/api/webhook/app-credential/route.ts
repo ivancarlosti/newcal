@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import z from "zod";
 
+import { isAppAllowed } from "@calcom/app-store/appPolicy";
 import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import { CREDENTIAL_SYNC_SECRET, CREDENTIAL_SYNC_SECRET_HEADER_NAME } from "@calcom/lib/constants";
 import { APP_CREDENTIAL_SHARING_ENABLED } from "@calcom/lib/constants";
@@ -59,6 +60,10 @@ async function postHandler(request: NextRequest) {
         { message: "App not found. Ensure that you have the correct app slug" },
         { status: 404 }
       );
+    }
+
+    if (!isAppAllowed(appMetadata.slug, appMetadata.dirName)) {
+      return NextResponse.json({ message: "App is not available" }, { status: 404 });
     }
 
     const keys = JSON.parse(

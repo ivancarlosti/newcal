@@ -3,7 +3,6 @@
     Don't modify this file manually.
 **/
 import campfire_config_json from "./campfire/config.json";
-import { metadata as dailyvideo__metadata_ts } from "./dailyvideo/_metadata";
 import databuddy_config_json from "./databuddy/config.json";
 import demodesk_config_json from "./demodesk/config.json";
 import dialpad_config_json from "./dialpad/config.json";
@@ -49,7 +48,6 @@ import whereby_config_json from "./whereby/config.json";
 import { metadata as zoomvideo__metadata_ts } from "./zoomvideo/_metadata";
 export const appStoreMetadata = {
   campfire: campfire_config_json,
-  dailyvideo: dailyvideo__metadata_ts,
   databuddy: databuddy_config_json,
   demodesk: demodesk_config_json,
   dialpad: dialpad_config_json,

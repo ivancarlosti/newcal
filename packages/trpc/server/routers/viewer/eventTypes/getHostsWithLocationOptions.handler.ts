@@ -1,3 +1,4 @@
+import { isAppAllowed } from "@calcom/app-store/appPolicy";
 import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import { enrichUsersWithDelegationCredentials } from "@calcom/app-store/delegationCredential";
 import { EventTypeRepository } from "@calcom/features/eventtypes/repositories/eventTypeRepository";
@@ -76,23 +77,28 @@ export function transformHostsToResponse(
     avatarUrl: host.user.avatarUrl,
     defaultConferencingApp: userMetadata.safeParse(host.user.metadata).data?.defaultConferencingApp ?? null,
     location: host.location,
-    installedApps: enrichedUsers[index].credentials.map((cred) => {
-      const appMeta = cred.appId ? appMetadataBySlug.get(cred.appId) : null;
-      const locationData = appMeta?.appData?.location;
+    installedApps: enrichedUsers[index].credentials
+      .filter((cred) => {
+        const appMeta = cred.appId ? appMetadataBySlug.get(cred.appId) : null;
+        return !appMeta || isAppAllowed(appMeta.slug, appMeta.dirName);
+      })
+      .map((cred) => {
+        const appMeta = cred.appId ? appMetadataBySlug.get(cred.appId) : null;
+        const locationData = appMeta?.appData?.location;
 
-      return {
-        appId: cred.appId,
-        credentialId: cred.id,
-        type: cred.type,
-        locationOption: locationData
-          ? {
-              value: locationData.type,
-              label: locationData.label || appMeta?.name || cred.appId || "",
-              icon: appMeta?.logo,
-            }
-          : undefined,
-      };
-    }),
+        return {
+          appId: cred.appId,
+          credentialId: cred.id,
+          type: cred.type,
+          locationOption: locationData
+            ? {
+                value: locationData.type,
+                label: locationData.label || appMeta?.name || cred.appId || "",
+                icon: appMeta?.logo,
+              }
+            : undefined,
+        };
+      }),
   }));
 }
 

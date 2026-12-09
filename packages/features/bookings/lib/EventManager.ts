@@ -3,8 +3,6 @@ import { v5 as uuidv5 } from "uuid";
 import type { z } from "zod";
 
 import { getCalendar } from "@calcom/app-store/_utils/getCalendar";
-import { FAKE_DAILY_CREDENTIAL } from "@calcom/app-store/dailyvideo/lib/VideoApiAdapter";
-import { appKeysSchema as calVideoKeysSchema } from "@calcom/app-store/dailyvideo/zod";
 import { getLocationFromApp, MeetLocationType, MSTeamsLocationType } from "@calcom/app-store/locations";
 import getApps from "@calcom/app-store/utils";
 import { createEvent, updateEvent, deleteEvent } from "@calcom/features/calendars/lib/CalendarManager";
@@ -292,29 +290,12 @@ export default class EventManager {
     // TODO this method shouldn't be modifying the event object that's passed in
     const evt = processLocation(event);
 
-    // Fallback to cal video if no location is set
-    if (!evt.location) {
-      // See if cal video is enabled & has keys
-      const calVideo = await prisma.app.findUnique({
-        where: {
-          slug: "daily-video",
-        },
-        select: {
-          keys: true,
-          enabled: true,
-        },
-      });
-
-      const calVideoKeys = calVideoKeysSchema.safeParse(calVideo?.keys);
-
-      if (calVideo?.enabled && calVideoKeys.success) evt["location"] = "integrations:daily";
-      log.warn("Falling back to cal video as no location is set");
-    }
-
     const [mainHostDestinationCalendar] =
       (evt.destinationCalendar as [undefined | NonNullable<typeof evt.destinationCalendar>[number]]) ?? [];
 
-    // Fallback to Cal Video if Google Meet is selected w/o a Google Calendar connection
+    // Cal Video is retired. If Google Meet is selected without a Google
+    // Calendar connection there is no credential to create the meeting, so
+    // clear the location instead of silently falling back to a Daily.co room.
     if (evt.location === MeetLocationType && mainHostDestinationCalendar?.integration !== "google_calendar") {
       const [googleCalendarCredential] = this.calendarCredentials.filter(
         (cred) => cred.type === "google_calendar"
@@ -323,9 +304,9 @@ export default class EventManager {
       // TODO: We could extend this logic to Regular Credentials also. Having a Google Calendar credential would cause fallback to use that credential to create calendar and thus we could have Google Meet link
       if (!isDelegationCredential({ credentialId: googleCalendarCredential?.id })) {
         log.warn(
-          "Falling back to Cal Video integration for Regular Credential as Google Calendar is not set as destination calendar"
+          "Google Meet requested without a Google Calendar destination; clearing the location instead of falling back to Cal Video"
         );
-        evt["location"] = "integrations:daily";
+        evt["location"] = undefined;
         evt["conferenceCredentialId"] = undefined;
       }
     }
@@ -674,17 +655,8 @@ export default class EventManager {
     const updatedBookingReferences: Array<PartialReference> = [];
     const isLocationChanged = !!evt.location && !!booking.location && evt.location !== booking.location;
 
-    let isDailyVideoRoomExpired = false;
-
-    if (evt.location === "integrations:daily") {
-      const originalBookingEndTime = new Date(booking.endTime);
-      const roomExpiryTime = new Date(originalBookingEndTime.getTime() + 14 * 24 * 60 * 60 * 1000);
-      const now = new Date();
-      isDailyVideoRoomExpired = now > roomExpiryTime;
-    }
-
     const shouldUpdateBookingReferences =
-      !!changedOrganizer || isLocationChanged || !!isBookingRequestedReschedule || isDailyVideoRoomExpired;
+      !!changedOrganizer || isLocationChanged || !!isBookingRequestedReschedule;
 
     if (evt.requiresConfirmation) {
       if (!skipDeleteEventsAndMeetings) {
@@ -1055,14 +1027,14 @@ export default class EventManager {
     }
 
     /**
-     * This might happen if someone tries to use a location with a missing credential, so we fallback to Cal Video.
+     * This might happen if someone tries to use a location with a missing credential.
+     * Cal Video no longer exists as a fallback, so no meeting is created.
      * @todo remove location from event types that has missing credentials
      * */
     if (!videoCredential) {
       log.warn(
-        `Falling back to "daily" video integration for event with location: ${event.location} because credential is missing for the app`
+        `No video credential found for event with location: ${event.location}. No meeting will be created.`
       );
-      videoCredential = { ...FAKE_DAILY_CREDENTIAL };
     }
 
     return videoCredential;

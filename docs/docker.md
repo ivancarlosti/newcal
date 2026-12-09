@@ -97,7 +97,6 @@ The values that matter on every deployment:
 | `NEXT_PUBLIC_DISABLE_SIGNUP` | no | `true` closes public registration. |
 | `ADMIN_REQUIRE_2FA_AND_STRONG_PASSWORD` | no | `false` by default for self-hosting. |
 | `EMAIL_SERVER_*`, `EMAIL_FROM` | no | Without SMTP, bookings work but confirmation e-mails are skipped. |
-| `DAILY_API_KEY` | no | Cal Video rooms. Without it, use another location or in-person. |
 | `GOOGLE_API_CREDENTIALS` | no | Google Calendar / Meet / Google login. |
 | `MS_GRAPH_CLIENT_ID`, `MS_GRAPH_CLIENT_SECRET` | no | Microsoft 365 / Teams. |
 | `ZOOM_CLIENT_ID`, `ZOOM_CLIENT_SECRET` | no | Zoom. |

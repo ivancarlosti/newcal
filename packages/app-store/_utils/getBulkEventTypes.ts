@@ -14,12 +14,9 @@ const processEventTypes = (eventTypes: { id: number; title: string; locations: u
   const eventTypesWithLogo = eventTypes.map((eventType) => {
     const locationParsed = eventTypeLocationsSchema.safeParse(eventType.locations);
 
-    // some events has null as location for legacy reasons, so this fallbacks to daily video
-    const app = getAppFromLocationValue(
-      locationParsed.success && locationParsed.data?.[0]?.type
-        ? locationParsed.data[0].type
-        : "integrations:daily"
-    );
+    // some events has null as location for legacy reasons
+    const locationType = locationParsed.success ? locationParsed.data?.[0]?.type : undefined;
+    const app = locationType ? getAppFromLocationValue(locationType) : undefined;
     return {
       ...eventType,
       logo: app?.logo,

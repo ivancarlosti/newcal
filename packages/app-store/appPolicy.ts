@@ -30,15 +30,96 @@ export const CORE_APPS = [
   "google-calendar",
   "office365-calendar",
   "ics-feed",
-  // Conferencing. Cal Video is New Cal's own default video room.
-  "daily-video",
+  // Conferencing.
   "google-meet",
   "msteams",
   "zoom",
-  "jitsi",
   // Payments.
   "stripe",
   "paypal",
+] as const;
+
+/**
+ * Apps that New Cal no longer ships. They are always denied, even in
+ * `NEWCAL_APPS_MODE=all`, so a regenerated App Store manifest cannot bring
+ * them back. Both the public slug and (where it differs) the directory name
+ * are listed so older installations are matched too.
+ */
+export const RETIRED_APPS = [
+  // Cal.com's own conferencing app.
+  "daily-video",
+  "dailyvideo",
+  // Analytics / automation.
+  "databuddy",
+  "dub",
+  "fathom",
+  "clic",
+  "elevenlabs",
+  "famulor",
+  "fonio-ai",
+  "greetmate-ai",
+  "intercom",
+  "lindy",
+  "make",
+  "millis-ai",
+  "monobot",
+  "pipedream",
+  "raycast",
+  "synthflow",
+  "telli",
+  "vital-automation",
+  "vital",
+  "wipe-my-cal",
+  "wipemycalother",
+  "zapier",
+  // Calendars.
+  "amie",
+  "feishu-calendar",
+  "feishucalendar",
+  "lark-calendar",
+  "larkcalendar",
+  "exchange2013-calendar",
+  "exchange2013calendar",
+  "exchange2016-calendar",
+  "exchange2016calendar",
+  "cron",
+  "vimcal",
+  "zohocalendar",
+  // Conferencing.
+  "eightxeight",
+  "campfire",
+  "demodesk",
+  "dialpad",
+  "element-call",
+  "horizon-workrooms",
+  "huddle01",
+  "huddle01video",
+  "jelly",
+  "jitsi",
+  "jitsivideo",
+  "lyra",
+  "mirotalk",
+  "nextcloudtalk",
+  "ping",
+  "riverside",
+  "roam",
+  "salesroom",
+  "shimmervideo",
+  "sirius_video",
+  "skype",
+  "sylapsvideo",
+  "tandem",
+  "tandemvideo",
+  "whereby",
+  // Other.
+  "baa-for-hipaa",
+  "basecamp3",
+  "chatbase",
+  // Payments.
+  "alby",
+  "btcpayserver",
+  "hitpay",
+  "mock-payment-app",
 ] as const;
 
 export type AppsMode = "core" | "selected" | "all" | "none";
@@ -76,7 +157,7 @@ export function getAppsMode(): AppsMode {
 export function getAppsPolicy(): AppsPolicy {
   const mode = getAppsMode();
   const enabled = parseList(process.env.NEWCAL_ENABLED_APPS);
-  const disabled = parseList(process.env.NEWCAL_DISABLED_APPS);
+  const disabled = [...parseList(process.env.NEWCAL_DISABLED_APPS), ...RETIRED_APPS];
 
   // `all` cannot be expressed as a positive set; isAppAllowed still applies the
   // denylist after seeing allowed === null.

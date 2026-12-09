@@ -1,3 +1,4 @@
+import { isAppAllowed } from "@calcom/app-store/appPolicy";
 import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import { EventTypeRepository } from "@calcom/features/eventtypes/repositories/eventTypeRepository";
 import { HostRepository } from "@calcom/features/host/repositories/HostRepository";
@@ -26,7 +27,8 @@ const findCredentialIdForLocationType = (
   credentials: { id: number; type: string; appId: string | null }[]
 ): number | null => {
   const appMeta = Object.values(appStoreMetadata).find(
-    (app) => app.appData?.location?.type === locationType
+    (app) =>
+      app.appData?.location?.type === locationType && isAppAllowed(app.slug, app.dirName)
   );
   if (!appMeta) return null;
 

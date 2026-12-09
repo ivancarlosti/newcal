@@ -64,8 +64,7 @@ Full instructions: [docs/docker.md](docs/docker.md). Integration policy:
 - Booking pages, event types, availability schedules, buffers and date
   overrides.
 - Calendars: Apple, CalDAV, Google, Microsoft 365, ICS feeds.
-- Video: Cal Video (Daily), Google Meet, Microsoft Teams, Zoom, Jitsi, and more
-  when enabled.
+- Video: Google Meet, Microsoft Teams, Zoom, and more when enabled.
 - Payments: Stripe and PayPal.
 - Rescheduling, cancellation, e-mail notifications, embeds and the tRPC API.
 - Postgres migrations and an App Store sync that runs at container start.

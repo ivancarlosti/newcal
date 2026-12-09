@@ -78,9 +78,7 @@ export const AppList = ({
 
   const ChildAppCard = ({ item }: { item: AppCardApp }) => {
     const appSlug = item?.slug;
-    const appIsDefault =
-      appSlug === defaultConferencingApp?.appSlug ||
-      (appSlug === "daily-video" && !defaultConferencingApp?.appSlug);
+    const appIsDefault = appSlug === defaultConferencingApp?.appSlug;
     return (
       <AppListCardComponent
         key={item.name}

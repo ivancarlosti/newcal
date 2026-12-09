@@ -1,5 +1,6 @@
 // If you import this file on any app it should produce circular dependency
 // import appStore from "./index";
+import { RETIRED_APPS } from "@calcom/app-store/appPolicy";
 import { appStoreMetadata } from "@calcom/app-store/appStoreMetaData";
 import type { EventLocationType } from "@calcom/app-store/locations";
 import logger from "@calcom/lib/logger";
@@ -40,12 +41,18 @@ export type CredentialDataWithTeamName = CredentialForCalendarService & {
 
 export const ALL_APPS = Object.values(ALL_APPS_MAP);
 
+const isRetiredApp = (app: Pick<AppMeta, "slug" | "dirName">) =>
+  RETIRED_APPS.some((retired) => retired === app.slug || retired === app.dirName);
+
 /**
  * This should get all available apps to the user based on his saved
  * credentials, this should also get globally available apps.
  */
 function getApps(credentials: CredentialDataWithTeamName[], filterOnCredentials?: boolean) {
   const apps = ALL_APPS.reduce((reducedArray, appMeta) => {
+    if (isRetiredApp(appMeta)) {
+      return reducedArray;
+    }
     const appCredentials = credentials.filter((credential) => credential.appId === appMeta.slug);
 
     if (filterOnCredentials && !appCredentials.length && !appMeta.isGlobal) return reducedArray;
@@ -108,11 +115,11 @@ function getApps(credentials: CredentialDataWithTeamName[], filterOnCredentials?
 }
 
 export function getLocalAppMetadata() {
-  return ALL_APPS;
+  return ALL_APPS.filter((app) => !isRetiredApp(app));
 }
 
 export function hasIntegrationInstalled(type: App["type"]): boolean {
-  return ALL_APPS.some((app) => app.type === type && !!app.installed);
+  return ALL_APPS.some((app) => !isRetiredApp(app) && app.type === type && !!app.installed);
 }
 
 export function getAppName(name: string): string | null {
@@ -132,11 +139,11 @@ export function getAppType(name: string): string {
 }
 
 export function getAppFromSlug(slug: string | undefined): AppMeta | undefined {
-  return ALL_APPS.find((app) => app.slug === slug);
+  return ALL_APPS.find((app) => app.slug === slug && !isRetiredApp(app));
 }
 
 export function getAppFromLocationValue(type: string): AppMeta | undefined {
-  return ALL_APPS.find((app) => app?.appData?.location?.type === type);
+  return ALL_APPS.find((app) => app?.appData?.location?.type === type && !isRetiredApp(app));
 }
 
 /**
