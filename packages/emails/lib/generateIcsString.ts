@@ -120,7 +120,7 @@ const generateIcsString = ({
     }
     throw icsEvent.error;
   }
-  return icsEvent.value;
+  return icsEvent.value ?? undefined;
 };
 
 export default generateIcsString;

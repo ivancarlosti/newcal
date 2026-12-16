@@ -8,8 +8,8 @@ export class IsUserOOO implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
-    const oooId: string = request.params.oooId;
-    const userId: string = request.params.userId;
+    const oooId = request.params.oooId as string | undefined;
+    const userId = request.params.userId as string | undefined;
 
     if (!userId) {
       throw new ForbiddenException("No user id found in request params.");

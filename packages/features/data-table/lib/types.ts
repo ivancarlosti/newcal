@@ -41,7 +41,7 @@ export type SingleSelectFilterValue = {
 export const ZSingleSelectFilterValue = z.object({
   type: z.literal(ColumnFilterType.SINGLE_SELECT),
   data: z.union([z.string(), z.number()]),
-}) satisfies z.ZodType<SingleSelectFilterValue>;
+}) satisfies z.ZodType<SingleSelectFilterValue, SingleSelectFilterValue>;
 
 export type MultiSelectFilterValue = {
   type: ColumnFilterTypeValues["MULTI_SELECT"];
@@ -51,7 +51,7 @@ export type MultiSelectFilterValue = {
 export const ZMultiSelectFilterValue = z.object({
   type: z.literal(ColumnFilterType.MULTI_SELECT),
   data: z.union([z.string(), z.number()]).array(),
-}) satisfies z.ZodType<MultiSelectFilterValue>;
+}) satisfies z.ZodType<MultiSelectFilterValue, MultiSelectFilterValue>;
 
 export type TextFilterValue = {
   type: ColumnFilterTypeValues["TEXT"];
@@ -67,7 +67,7 @@ export const ZTextFilterValue = z.object({
     operator: ZTextFilterOperator,
     operand: z.string(),
   }),
-}) satisfies z.ZodType<TextFilterValue>;
+}) satisfies z.ZodType<TextFilterValue, TextFilterValue>;
 
 const numberFilterOperators = ["eq", "neq", "gt", "gte", "lt", "lte"] as const;
 
@@ -89,7 +89,7 @@ export const ZNumberFilterValue = z.object({
     operator: ZNumberFilterOperator,
     operand: z.number(),
   }),
-}) satisfies z.ZodType<NumberFilterValue>;
+}) satisfies z.ZodType<NumberFilterValue, NumberFilterValue>;
 
 export type DateRangeFilterValue = {
   type: ColumnFilterTypeValues["DATE_RANGE"];
@@ -107,7 +107,7 @@ export const ZDateRangeFilterValue = z.object({
     endDate: z.string().nullable(),
     preset: z.string(),
   }),
-}) satisfies z.ZodType<DateRangeFilterValue>;
+}) satisfies z.ZodType<DateRangeFilterValue, DateRangeFilterValue>;
 
 export const ZFilterValue = z.union([
   ZSingleSelectFilterValue,
@@ -135,7 +135,7 @@ export type ColumnFilter = {
 export const ZColumnFilter = z.object({
   id: z.string(),
   value: ZFilterValue,
-}) satisfies z.ZodType<ColumnFilter>;
+}) satisfies z.ZodType<ColumnFilter, ColumnFilter>;
 
 export type FilterValueSchema<T extends FilterType> = T extends ColumnFilterTypeValues["SINGLE_SELECT"]
   ? typeof ZSingleSelectFilterValue
@@ -171,7 +171,7 @@ export type Sorting = ColumnSort;
 export const ZSorting = z.object({
   id: z.string(),
   desc: z.boolean(),
-}) satisfies z.ZodType<Sorting>;
+}) satisfies z.ZodType<Sorting, Sorting>;
 
 export const ZSortingState = z.array(ZSorting);
 
@@ -195,7 +195,7 @@ export type ActiveFilters = ActiveFilter[];
 export const ZActiveFilter = z.object({
   f: z.string(),
   v: ZFilterValue.optional(),
-}) satisfies z.ZodType<ActiveFilter>;
+}) satisfies z.ZodType<ActiveFilter, ActiveFilter>;
 
 export const ZActiveFilters = ZActiveFilter.array();
 
@@ -253,7 +253,7 @@ export const ZSegmentStorage = z.record(
   z.object({
     segmentId: z.number(),
   })
-) satisfies z.ZodType<SegmentStorage>;
+) satisfies z.ZodType<SegmentStorage, SegmentStorage>;
 
 export type UseSegments = (props: UseSegmentsProps) => UseSegmentsReturn;
 

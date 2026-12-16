@@ -80,12 +80,12 @@ type ExpectedEmail = {
   noIcs?: true;
   appsStatus?: AppsStatus[];
 };
-declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
-  namespace jest {
-    interface Matchers<R> {
-      toHaveEmail(expectedEmail: ExpectedEmail, to: string, subject?: string): R;
-    }
+declare module "vitest" {
+  interface Assertion<R = void> {
+    toHaveEmail(expectedEmail: ExpectedEmail, to: string, subject?: string): R;
+  }
+  interface AsymmetricMatchersContaining {
+    toHaveEmail(expectedEmail: ExpectedEmail, to: string, subject?: string): void;
   }
 }
 

@@ -5,4 +5,4 @@ export const appKeysSchema = z.object({
   jitsiPathPattern: z.string().optional(),
 });
 
-export const appDataSchema = z.object({});
+export const appDataSchema = z.object({}).catchall(z.any());

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
 
 import dayjs from "@calcom/dayjs";
 import type { TApiKeys } from "~/api-keys/api-keys/components/ApiKeyListItem";
@@ -51,7 +52,7 @@ export default function ApiKeyDialogForm({
     neverExpires: false,
   });
 
-  const form = useForm({
+  const form = useForm<{ note: string; neverExpires: boolean; expiresAt: Date }>({
     defaultValues: {
       note: defaultValues?.note || "",
       neverExpires: defaultValues?.neverExpires || false,
@@ -59,7 +60,7 @@ export default function ApiKeyDialogForm({
     },
     mode: "onChange",
     criteriaMode: "all",
-    resolver: (values) => {
+    resolver: ((values) => {
       const errors: { note?: { type: string; message: string } } = {};
       if (values.note && values.note.length > API_NAME_LENGTH_MAX_LIMIT) {
         errors.note = {
@@ -67,8 +68,11 @@ export default function ApiKeyDialogForm({
           message: t("api_key_name_too_long", { max: API_NAME_LENGTH_MAX_LIMIT }),
         };
       }
-      return { values, errors };
-    },
+      if (errors.note) {
+        return { values: {}, errors };
+      }
+      return { values, errors: {} };
+    }) as Resolver<{ note: string; neverExpires: boolean; expiresAt: Date }>,
   });
   const watchNeverExpires = form.watch("neverExpires");
 

@@ -9,7 +9,7 @@ interface UseListNavigationCapabilitiesProps {
   offset: number;
   totalCount: number | undefined;
   setPageIndex: (index: number) => void;
-  queryInput: Parameters<typeof trpc.viewer.bookings.get.useQuery>[0];
+  queryInput: Exclude<Parameters<typeof trpc.viewer.bookings.get.useQuery>[0], symbol>;
 }
 
 /**

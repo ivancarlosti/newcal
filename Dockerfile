@@ -10,7 +10,7 @@
 # exactly this file with `context: .` and the VERSION / COMMIT build args.
 # ============================================================================
 
-FROM --platform=$BUILDPLATFORM node:22 AS builder
+FROM --platform=$BUILDPLATFORM node:26 AS builder
 
 WORKDIR /calcom
 
@@ -69,7 +69,7 @@ RUN rm -rf node_modules/.cache .yarn/cache apps/web/.next/cache
 # ============================================================================
 # Runtime
 # ============================================================================
-FROM node:22 AS runner
+FROM node:26 AS runner
 
 WORKDIR /calcom
 

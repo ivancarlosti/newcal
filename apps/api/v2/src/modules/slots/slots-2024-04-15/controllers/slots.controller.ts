@@ -182,6 +182,7 @@ export class SlotsController_2024_04_15 {
       const slotsArgs = {
         input: {
           ...query,
+          duration: query.duration,
           isTeamEvent,
         },
         ctx: {

@@ -6,9 +6,7 @@ import type { Webhook } from "@calcom/prisma/client";
 export type GetWebhookReturnType = Webhook;
 
 export const GetWebhook = createParamDecorator<
-  keyof GetWebhookReturnType | (keyof GetWebhookReturnType)[],
-  ExecutionContext
->((data, ctx) => {
+  keyof GetWebhookReturnType | (keyof GetWebhookReturnType)[]>((data, ctx) => {
   const request = ctx.switchToHttp().getRequest();
   const webhook = request.webhook as GetWebhookReturnType;
 

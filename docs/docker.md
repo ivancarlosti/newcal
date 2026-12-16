@@ -56,8 +56,8 @@ owner. After that, set `NEXT_PUBLIC_DISABLE_SIGNUP=true` in `.env` and run
 | Service | Image | Purpose |
 | --- | --- | --- |
 | `newcal` | `ghcr.io/ivancarlosti/newcal:<version>` | Web app, tRPC API, booking pages, migrations and App Store sync. |
-| `db` | `postgres:17-alpine` | Persistent database (`newcal-db` volume). |
-| `redis` | `redis:7-alpine` | Cache used for rate limits and booking locks (`newcal-redis` volume). |
+| `db` | `postgres:18.7-alpine` | Persistent database (`newcal-db` volume). |
+| `redis` | `redis:8.12-alpine` | Cache used for rate limits and booking locks (`newcal-redis` volume). |
 | `newcal-api` | same New Cal image | Newest Platform API v2 (NestJS), port `3004`. |
 | `mailpit` | `axllent/mailpit` | Optional (`--profile mail`) local SMTP catcher. |
 | `studio` | same New Cal image | Optional (`--profile studio`) Prisma Studio on `127.0.0.1:5555`. |

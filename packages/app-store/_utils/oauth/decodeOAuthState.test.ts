@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import process from "node:process";
 import type { NextApiRequest } from "next";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { IntegrationOAuthCallbackState } from "../../types";
 import { decodeOAuthState } from "./decodeOAuthState";
@@ -18,15 +18,19 @@ const mockReq = (state: unknown, userId = USER_ID) =>
 
 describe("decodeOAuthState", () => {
   beforeAll(() => {
-    process.env.NEXTAUTH_SECRET = "test-secret-for-oauth-state";
+    vi.stubEnv("NEXTAUTH_SECRET", "test-secret-for-oauth-state");
   });
 
   afterAll(() => {
-    delete process.env.NEXTAUTH_SECRET;
+    vi.unstubAllEnvs();
   });
 
   it("returns the state when it is signed for the current user", () => {
-    const state: IntegrationOAuthCallbackState = { fromApp: false, returnTo: "https://app.cal.com/apps" };
+    const state: IntegrationOAuthCallbackState = {
+      fromApp: false,
+      returnTo: "https://app.cal.com/apps",
+      onErrorReturnTo: "https://app.cal.com/apps",
+    };
     const decoded = decodeOAuthState(mockReq(signOAuthState(state, USER_ID)));
     expect(decoded).toEqual(expect.objectContaining(state));
   });
@@ -47,13 +51,19 @@ describe("decodeOAuthState", () => {
   });
 
   it("rejects a state signed for another user", () => {
-    const state: IntegrationOAuthCallbackState = { fromApp: false };
+    const state: IntegrationOAuthCallbackState = {
+      fromApp: false,
+      onErrorReturnTo: "https://app.cal.com/apps",
+    };
     const signedForOther = signOAuthState(state, OTHER_USER_ID);
     expect(decodeOAuthState(mockReq(signedForOther, USER_ID))).toBeUndefined();
   });
 
   it("rejects a tampered nonceHash", () => {
-    const state: IntegrationOAuthCallbackState = { fromApp: false };
+    const state: IntegrationOAuthCallbackState = {
+      fromApp: false,
+      onErrorReturnTo: "https://app.cal.com/apps",
+    };
     const signed = JSON.parse(signOAuthState(state, USER_ID)) as IntegrationOAuthCallbackState;
     signed.nonceHash = createHmac("sha256", process.env.NEXTAUTH_SECRET as string)
       .update(`${signed.nonce}:${OTHER_USER_ID}`)

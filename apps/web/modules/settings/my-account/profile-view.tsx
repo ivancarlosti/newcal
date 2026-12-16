@@ -39,6 +39,7 @@ import type React from "react";
 import type { BaseSyntheticEvent } from "react";
 import { useRef, useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
 import { z } from "zod";
 
 interface DeleteAccountValues {
@@ -521,7 +522,7 @@ const ProfileForm = ({
 
   const formMethods = useForm<FormValues>({
     defaultValues,
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodResolver(profileFormSchema) as unknown as Resolver<FormValues>,
   });
 
   const {

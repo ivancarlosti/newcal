@@ -62,7 +62,7 @@ export function QueryCell<TData, TError extends ErrorLike>(
 
   if (query.status === "success") {
     if ("empty" in opts && (query.data == null || (Array.isArray(query.data) && query.data.length === 0))) {
-      return opts.empty(query);
+      return opts.empty(query as QueryObserverSuccessResult<TData, TError>);
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return opts.success(query as any);

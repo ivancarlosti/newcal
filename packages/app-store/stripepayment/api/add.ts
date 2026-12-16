@@ -49,7 +49,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       state: signOAuthState(callbackState, req.session?.user?.id),
     };
     /** stringify is being dumb here */
-    const params = z.record(z.any()).parse(stripeConnectParams);
+    const params = z.record(z.string(), z.any()).parse(stripeConnectParams);
     const query = stringify(params);
     /**
      * Choose Express or Standard Stripe accounts

@@ -58,16 +58,17 @@ export const expectedSlotsForSchedule = {
   },
 };
 
-declare global {
-  // eslint-disable-next-line @typescript-eslint/no-namespace
-  namespace jest {
-    interface Matchers<R> {
-      toHaveTimeSlots(expectedSlots: string[], date: { dateString: string; doExactMatch?: boolean }): R;
-      /**
-       * Explicitly checks if the date is disabled and fails if date is marked as OOO
-       */
-      toHaveDateDisabled(date: { dateString: string }): R;
-    }
+declare module "vitest" {
+  interface Assertion<R = void> {
+    toHaveTimeSlots(expectedSlots: string[], date: { dateString: string; doExactMatch?: boolean }): R;
+    /**
+     * Explicitly checks if the date is disabled and fails if date is marked as OOO
+     */
+    toHaveDateDisabled(date: { dateString: string }): R;
+  }
+  interface AsymmetricMatchersContaining {
+    toHaveTimeSlots(expectedSlots: string[], date: { dateString: string; doExactMatch?: boolean }): void;
+    toHaveDateDisabled(date: { dateString: string }): void;
   }
 }
 

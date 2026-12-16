@@ -17,6 +17,6 @@ export const getTRPCContext = async (_headers?: ReadonlyHeaders, _cookies?: Read
 
 export async function createRouterCaller<TRouter extends AnyRouter>(router: TRouter, context?: TRPCContext) {
   const trpcContext = context ? context : await getTRPCContext();
-  const createCaller = createCallerFactory<TRouter>(router);
+  const createCaller = createCallerFactory<TRouter["_def"]["record"]>(router as never);
   return createCaller(trpcContext);
 }

@@ -31,7 +31,12 @@ type GetAppDataGeneric<TAppData extends ZodType> = <TKey extends keyof z.infer<T
   key: TKey
 ) => z.infer<TAppData>[TKey];
 
-export const useAppContextWithSchema = <TAppData extends ZodType>() => {
+type DefaultAppData = z.ZodObject<{
+  enabled: z.ZodBoolean;
+  credentialId: z.ZodOptional<z.ZodNumber>;
+}>;
+
+export const useAppContextWithSchema = <TAppData extends ZodType = DefaultAppData>() => {
   type GetAppData = GetAppDataGeneric<TAppData>;
   type SetAppData = SetAppDataGeneric<TAppData>;
   // TODO: Not able to do it without type assertion here

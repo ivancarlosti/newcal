@@ -223,6 +223,7 @@ const PlainForm = <T extends FieldValues>(props: FormProps<T>, ref: Ref<HTMLForm
             return typeof child !== "string" &&
               typeof child !== "number" &&
               typeof child !== "boolean" &&
+              typeof child === "object" &&
               child &&
               "props" in child &&
               child.props.name

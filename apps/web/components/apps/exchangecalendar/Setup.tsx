@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
 import { Toaster } from "sonner";
 import z from "zod";
 
@@ -30,8 +31,8 @@ const schema = z
     url: z.string().url(),
     username: emailSchema,
     password: z.string(),
-    authenticationMethod: z.number().default(ExchangeAuthentication.STANDARD),
-    exchangeVersion: z.number().default(ExchangeVersion.Exchange2016),
+    authenticationMethod: z.nativeEnum(ExchangeAuthentication).default(ExchangeAuthentication.STANDARD),
+    exchangeVersion: z.nativeEnum(ExchangeVersion).default(ExchangeVersion.Exchange2016),
     useCompression: z.boolean().default(false),
   })
   .strict();
@@ -45,7 +46,7 @@ export default function ExchangeSetup() {
       authenticationMethod: ExchangeAuthentication.NTLM,
       exchangeVersion: ExchangeVersion.Exchange2016,
     },
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as unknown as Resolver<IFormData>,
   });
   const authenticationMethod = form.watch("authenticationMethod");
   const authenticationMethods = [

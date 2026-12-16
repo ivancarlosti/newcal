@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { isValidPhoneNumber } from "libphonenumber-js/max";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch, useFormContext } from "react-hook-form";
+import type { Resolver, UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 
 import type { EventLocationType, LocationObject } from "@calcom/app-store/locations";
@@ -47,9 +48,20 @@ interface ISetLocationDialog {
   teamId?: number;
 }
 
+type LocationFormValues = {
+  locationType: string;
+  address?: string;
+  hostDefault?: string;
+  phone?: string | null;
+  locationAddress?: string;
+  credentialId?: number | null;
+  locationLink?: string;
+  locationPhoneNumber?: string | null;
+};
+
 const LocationInput = (props: {
   eventLocationType: EventLocationType;
-  locationFormMethods: ReturnType<typeof useForm>;
+  locationFormMethods: UseFormReturn<LocationFormValues>;
   id: string;
   required: boolean;
   placeholder: string;
@@ -57,7 +69,7 @@ const LocationInput = (props: {
   defaultValue?: string;
 }): JSX.Element | null => {
   const { eventLocationType, locationFormMethods, ...remainingProps } = props;
-  const { control } = useFormContext() as typeof locationFormMethods;
+  const { control } = useFormContext<LocationFormValues>();
   if (eventLocationType?.organizerInputType === "text") {
     return (
       <Input {...locationFormMethods.register(eventLocationType.variable)} type="text" {...remainingProps} />
@@ -71,7 +83,7 @@ const LocationInput = (props: {
         control={control}
         defaultValue={defaultValue}
         render={({ field: { onChange, value } }) => {
-          return <PhoneInput onChange={onChange} value={value} {...rest} />;
+          return <PhoneInput onChange={onChange} value={(value as string | null | undefined) ?? undefined} {...rest} />;
         }}
       />
     );
@@ -153,9 +165,9 @@ export const EditLocationDialog = (props: ISetLocationDialog) => {
 
   const [isLocationUpdating, setIsLocationUpdating] = useState(false);
 
-  const locationFormMethods = useForm({
+  const locationFormMethods = useForm<LocationFormValues>({
     mode: "onSubmit",
-    resolver: zodResolver(locationFormSchema),
+    resolver: zodResolver(locationFormSchema) as unknown as Resolver<LocationFormValues>,
   });
 
   const selectedLocation = useWatch({
@@ -208,7 +220,7 @@ export const EditLocationDialog = (props: ISetLocationDialog) => {
             />
             <ErrorMessage
               errors={locationFormMethods.formState.errors}
-              name={eventLocationType.variable}
+              name={eventLocationType.variable as keyof LocationFormValues}
               className="text-error mt-1 text-sm"
               as="p"
             />
@@ -230,7 +242,7 @@ export const EditLocationDialog = (props: ISetLocationDialog) => {
             let newLocation;
             // For the locations that require organizer to type-in some values, we need the value
             if (eventLocationType?.organizerInputType) {
-              newLocation = values[eventLocationType.variable];
+              newLocation = values[eventLocationType.variable as keyof LocationFormValues];
             } else {
               // locationType itself can be used here e.g. For zoom we use the type itself which is "integrations:zoom". For Organizer's Default Conferencing App, it is OrganizerDefaultConferencingAppType constant
               newLocation = newLocationType;
@@ -239,7 +251,7 @@ export const EditLocationDialog = (props: ISetLocationDialog) => {
             setIsLocationUpdating(true);
             try {
               await saveLocation({
-                newLocation,
+                newLocation: newLocation as string,
                 credentialId: values.credentialId ?? null,
               });
               setIsLocationUpdating(false);

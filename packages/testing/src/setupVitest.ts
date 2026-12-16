@@ -1,6 +1,6 @@
 import process from "node:process";
 import type { CalendarService } from "@calcom/types/Calendar";
-import matchers from "@testing-library/jest-dom/matchers";
+import "@testing-library/jest-dom/vitest";
 import ResizeObserver from "resize-observer-polyfill";
 import { expect, vi } from "vitest";
 import createFetchMock from "vitest-fetch-mock";
@@ -29,7 +29,6 @@ const fetchMocker = createFetchMock(vi);
 // sets globalThis.fetch and globalThis.fetchMock to our mocked version
 fetchMocker.enableMocks();
 
-expect.extend(matchers);
 
 class MockExchangeCalendarService implements CalendarService {
   async createEvent() {
@@ -206,8 +205,11 @@ vi.mock("@calcom/app-store/crm.apps.generated", () => ({
   },
 }));
 
-if (!process.env.INTEGRATION_TESTS) {
-  vi.mock("@calcom/app-store/salesforce/lib/graphql/documents/queries", () => ({
+vi.mock("@calcom/app-store/salesforce/lib/graphql/documents/queries", async (importOriginal) => {
+  if (process.env.INTEGRATION_TESTS) {
+    return await importOriginal();
+  }
+  return {
     GetAccountRecordsForRRSkip: {},
-  }));
-}
+  };
+});

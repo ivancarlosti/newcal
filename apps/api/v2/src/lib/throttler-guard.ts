@@ -29,7 +29,7 @@ const sixtySecondsMs = 60 * 1000;
 
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {
-  private logger = new Logger("CustomThrottlerGuard");
+  private customLogger = new Logger("CustomThrottlerGuard");
 
   private defaultTttl = Number(getEnv("RATE_LIMIT_DEFAULT_TTL_MS", sixtySecondsMs));
 
@@ -97,7 +97,7 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
 
   private async handleNonApiKeyRequest(tracker: string, response: Response): Promise<boolean> {
     const rateLimit = this.getDefaultRateLimit(tracker);
-    /*this.logger.verbose(`Tracker "${tracker}" uses default rate limits because it is not tracking api key:
+    /*this.customLogger.verbose(`Tracker "${tracker}" uses default rate limits because it is not tracking api key:
       ${JSON.stringify(rateLimit, null, 2)}
     `);*/
 
@@ -143,7 +143,7 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
 
     const cachedRateLimits = await this.storageService.redis.get(cacheKey);
     if (cachedRateLimits) {
-      /*this.logger.verbose(`Tracker "${tracker}" rate limits retrieved from redis cache:
+      /*this.customLogger.verbose(`Tracker "${tracker}" rate limits retrieved from redis cache:
         ${cachedRateLimits}
       `);*/
       return rateLimitsSchema.parse(JSON.parse(cachedRateLimits));
@@ -167,7 +167,7 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
 
     if (!rateLimits || rateLimits.length === 0) {
       rateLimits = [this.getDefaultRateLimit(tracker)];
-      /*this.logger.verbose(`Tracker "${tracker}" rate limits not found in database. Using default rate limits:
+      /*this.customLogger.verbose(`Tracker "${tracker}" rate limits not found in database. Using default rate limits:
         ${JSON.stringify(rateLimits, null, 2)}`);*/
     }
 
@@ -197,10 +197,10 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     );
     response.setHeader(`X-RateLimit-Reset-${nameFirstUpper}`, timeToBlockExpire || timeToExpire);
 
-    /*this.logger.verbose(
+    /*this.customLogger.verbose(
       `Tracker "${tracker}" rate limit "${name}" incremented. isBlocked ${isBlocked}, totalHits ${totalHits}, timeToExpire ${timeToExpire}, timeToBlockExpire ${timeToBlockExpire}`
     );*/
-    /*this.logger.verbose(
+    /*this.customLogger.verbose(
       `Tracker "${tracker}" rate limit "${name}" response headers:
         X-RateLimit-Limit-${nameFirstUpper}: ${limit},
         X-RateLimit-Remaining-${nameFirstUpper}: ${timeToBlockExpire ? 0 : Math.max(0, limit - totalHits)},
@@ -231,7 +231,7 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
       return `ip_${sha256Hash(IP.toString())}`;
     }
 
-    this.logger.verbose(`no tracker found: ${request.url}`);
+    this.customLogger.verbose(`no tracker found: ${request.url}`);
     return "unknown";
   }
 }

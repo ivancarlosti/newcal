@@ -466,10 +466,25 @@
       "outputs": ["lint-results"]
     },
     "post-install": {
-      "dependsOn": [],
+      "dependsOn": ["^post-install"],
       "outputs": ["../../node_modules/@prisma/client/**", "../../node_modules/@prisma/admin-client/**"],
       "inputs": ["./schema.prisma", "./prisma/schema.prisma"],
       "env": ["PRISMA_GENERATE_DATAPROXY"]
+    },
+    "@calcom/platform-constants#post-install": {
+      "outputs": ["dist/**"]
+    },
+    "@calcom/platform-enums#post-install": {
+      "outputs": ["dist/**"]
+    },
+    "@calcom/platform-types#post-install": {
+      "outputs": ["dist/**"]
+    },
+    "@calcom/platform-utils#post-install": {
+      "outputs": ["dist/**"]
+    },
+    "@calcom/app-store-cli#post-install": {
+      "outputs": ["../app-store/*.generated.ts", "../app-store/*.generated.tsx"]
     },
     "@calcom/prisma#post-install": {
       "cache": false,

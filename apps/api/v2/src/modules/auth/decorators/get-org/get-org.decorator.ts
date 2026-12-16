@@ -6,9 +6,7 @@ import type { Team } from "@calcom/prisma/client";
 export type GetOrgReturnType = Team;
 
 export const GetOrg = createParamDecorator<
-  keyof GetOrgReturnType | (keyof GetOrgReturnType)[],
-  ExecutionContext
->((data, ctx) => {
+  keyof GetOrgReturnType | (keyof GetOrgReturnType)[]>((data, ctx) => {
   const request = ctx.switchToHttp().getRequest();
   const organization = request.organization as GetOrgReturnType;
 

@@ -5,7 +5,7 @@ export const appKeysSchema = z.object({
   scale_plan: z.string().default("false"),
 });
 
-export const appDataSchema = z.object({});
+export const appDataSchema = z.object({}).catchall(z.any());
 
 export const ZSubmitBatchProcessorJobRes = z.object({
   id: z.string(),

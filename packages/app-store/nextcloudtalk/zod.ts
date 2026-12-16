@@ -7,4 +7,4 @@ export const appKeysSchema = z.object({
   nextcloudTalkClientSecret: z.string(),
 });
 
-export const appDataSchema = z.object({});
+export const appDataSchema = z.object({}).catchall(z.any());

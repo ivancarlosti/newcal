@@ -29,6 +29,7 @@ import { noop } from "lodash";
 import type { FC } from "react";
 import { useReducer, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import type { Resolver } from "react-hook-form";
 import { z } from "zod";
 
 type App = RouterOutputs["viewer"]["apps"]["listLocal"][number];
@@ -202,8 +203,8 @@ const EditKeysModal: FC<{
   const { dirName, slug, type, isOpen, keys, handleModelClose, fromEnabled, appName } = props;
   const appKeySchema = appKeysSchemas[dirName as keyof typeof appKeysSchemas];
 
-  const formMethods = useForm({
-    resolver: zodResolver(appKeySchema),
+  const formMethods = useForm<Record<string, string | string[]>>({
+    resolver: zodResolver(appKeySchema) as unknown as Resolver<Record<string, string | string[]>>,
   });
 
   const saveKeysMutation = trpc.viewer.apps.saveKeys.useMutation({
@@ -239,7 +240,7 @@ const EditKeysModal: FC<{
                 name={key}
                 key={key}
                 control={formMethods.control}
-                defaultValue={keys && keys[key] ? keys?.[key] : ""}
+                defaultValue={keys && keys[key] ? (keys?.[key] as string) : ""}
                 render={({ field: { value } }) => (
                   <TextField
                     label={key}

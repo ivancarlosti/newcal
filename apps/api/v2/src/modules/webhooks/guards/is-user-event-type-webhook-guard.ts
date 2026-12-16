@@ -25,8 +25,8 @@ export class IsUserEventTypeWebhookGuard implements CanActivate {
       .switchToHttp()
       .getRequest<Request & { webhook: Webhook } & { eventType: EventType }>();
     const user = request.user as ApiAuthGuardUser;
-    const webhookId = request.params.webhookId;
-    const eventTypeId = request.params.eventTypeId;
+    const webhookId = request.params.webhookId as string | undefined;
+    const eventTypeId = request.params.eventTypeId as string;
 
     if (!user) {
       throw new ForbiddenException("IsUserEventTypeWebhookGuard - No user associated with the request.");
@@ -46,7 +46,7 @@ export class IsUserEventTypeWebhookGuard implements CanActivate {
     }
 
     if (webhookId) {
-      const webhook = await this.webhooksService.getWebhookById(webhookId);
+      const webhook = await this.webhooksService.getWebhookById(webhookId as string);
       if (!webhook.eventTypeId) {
         throw new BadRequestException(
           `IsUserEventTypeWebhookGuard - Webhook (${webhookId}) is not associated with an event type`

@@ -10,7 +10,12 @@
     "../types/tanstack-table.d.ts",
     "../types/business-days-plugin.d.ts",
     "**/*.ts",
-    "**/*.tsx"
+    "**/*.tsx",
+    "../types/jest-dom.d.ts"
   ],
-  "exclude": ["dist", "build", "**/node_modules/**"]
+  "exclude": [
+    "dist",
+    "build",
+    "**/node_modules/**"
+  ]
 }

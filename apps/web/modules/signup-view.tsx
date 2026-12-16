@@ -845,12 +845,7 @@ export default function Signup({
                   </div>
                   <div className="text-sm text-subtle">
                     <p>
-                      {t(
-                        feature.description,
-                        feature.i18nOptions && {
-                          ...feature.i18nOptions,
-                        }
-                      )}
+                      {t(feature.description, feature.i18nOptions ?? {})}
                     </p>
                   </div>
                 </div>

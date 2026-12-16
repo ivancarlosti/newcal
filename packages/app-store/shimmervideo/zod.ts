@@ -5,4 +5,4 @@ export const appKeysSchema = z.object({
   api_route: z.string(),
 });
 
-export const appDataSchema = z.object({});
+export const appDataSchema = z.object({}).catchall(z.any());

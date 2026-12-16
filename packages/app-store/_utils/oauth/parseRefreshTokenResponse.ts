@@ -22,7 +22,7 @@ export type ParseRefreshTokenResponse<S extends z.ZodTypeAny> =
   | z.infer<typeof minimumTokenResponseSchema>;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const parseRefreshTokenResponse = (response: any, schema: z.ZodTypeAny) => {
+const parseRefreshTokenResponse = <S extends z.ZodTypeAny>(response: any, schema: S): z.infer<S> => {
   let refreshTokenResponse;
   const credentialSyncingEnabled =
     APP_CREDENTIAL_SHARING_ENABLED && process.env.CALCOM_CREDENTIAL_SYNC_ENDPOINT;
@@ -36,11 +36,12 @@ const parseRefreshTokenResponse = (response: any, schema: z.ZodTypeAny) => {
     throw new Error("Invalid refreshed tokens were returned");
   }
 
-  if (!refreshTokenResponse.data.refresh_token && credentialSyncingEnabled) {
-    refreshTokenResponse.data.refresh_token = "refresh_token";
+  const data = refreshTokenResponse.data as Record<string, unknown> & { refresh_token?: string };
+  if (!data.refresh_token && credentialSyncingEnabled) {
+    data.refresh_token = "refresh_token";
   }
 
-  return refreshTokenResponse.data;
+  return data as z.infer<S>;
 };
 
 export default parseRefreshTokenResponse;

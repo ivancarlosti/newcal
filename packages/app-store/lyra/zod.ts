@@ -5,4 +5,4 @@ export const appKeysSchema = z.object({
   client_secret: z.string().min(1),
 });
 
-export const appDataSchema = z.object({});
+export const appDataSchema = z.object({}).catchall(z.any());

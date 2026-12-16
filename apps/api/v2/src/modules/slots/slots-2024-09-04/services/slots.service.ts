@@ -57,7 +57,7 @@ export class SlotsService_2024_09_04 {
   private async fetchAndFormatSlots(queryTransformed: InternalSlotsQuery, format?: SlotFormat) {
     try {
       const availableSlots: TimeSlots = await this.availableSlotsService.getAvailableSlots({
-        input: queryTransformed,
+        input: { ...queryTransformed, duration: queryTransformed.duration },
         ctx: {},
       });
 

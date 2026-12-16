@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const appDataSchema = z.object({});
+export const appDataSchema = z.object({}).catchall(z.any());
 
 export const appKeysSchema = z.object({
   mode: z.string().min(1),

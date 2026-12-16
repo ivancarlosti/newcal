@@ -170,7 +170,11 @@ const EventTypeWeb = ({
     },
   });
 
-  const { form, handleSubmit } = useEventTypeForm({ eventType, onSubmit: updateMutation.mutate });
+  const { form, handleSubmit } = useEventTypeForm({
+    eventType,
+    onSubmit: (data) =>
+      updateMutation.mutate(data as Parameters<typeof updateMutation.mutate>[0]),
+  });
   const slug = form.watch("slug") ?? eventType.slug;
 
   const orgBranding = null as { id: number; [key: string]: unknown } | null;
